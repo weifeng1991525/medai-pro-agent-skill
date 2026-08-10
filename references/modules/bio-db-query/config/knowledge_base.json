@@ -1,0 +1,1369 @@
+{
+  "_meta": {
+    "version": "4.1",
+    "description": "Background knowledge, best practices, and reference PMIDs for all 97 databases",
+    "last_updated": "2025-03"
+  },
+
+  "ncbi_gene": {
+    "full_name": "NCBI Gene",
+    "url": "https://www.ncbi.nlm.nih.gov/gene/",
+    "category": "Gene/Protein",
+    "priority": "P0",
+    "description": "NCBI Gene is the authoritative reference for gene records, providing official gene symbols, aliases, chromosomal location, RefSeq accessions, and cross-references to other databases.",
+    "best_practices": [
+      "Always use official gene symbol (e.g., TP53 not p53) for consistent cross-database queries",
+      "Check gene aliases when primary symbol returns no results",
+      "Use Entrez Gene ID for unambiguous cross-database linking",
+      "Verify gene is protein-coding vs. lncRNA/pseudogene before downstream analysis"
+    ],
+    "key_fields": ["gene_id", "symbol", "aliases", "chromosome", "location", "gene_type", "refseq_accession"],
+    "pmids": ["25355515", "33170268"],
+    "notes": "Rate limit: 3 req/s without API key, 10 req/s with NCBI_API_KEY"
+  },
+
+  "uniprot": {
+    "full_name": "UniProt/Swiss-Prot",
+    "url": "https://www.uniprot.org/",
+    "category": "Gene/Protein",
+    "priority": "P0",
+    "description": "UniProt is the gold standard for protein sequence and functional annotation. Swiss-Prot entries are manually reviewed; TrEMBL entries are computationally annotated.",
+    "best_practices": [
+      "Prefer Swiss-Prot (reviewed) entries over TrEMBL for functional analysis",
+      "Use canonical isoform accession for PTM and structure queries",
+      "Cross-reference with PDB for structural data",
+      "Check 'Subcellular location' and 'Tissue specificity' sections for expression context"
+    ],
+    "key_fields": ["accession", "entry_name", "protein_name", "gene_names", "organism", "sequence", "function", "subcellular_location", "ptm"],
+    "pmids": ["36408920"],
+    "notes": "Swiss-Prot has ~570K reviewed entries; TrEMBL has >200M unreviewed"
+  },
+
+  "ensembl": {
+    "full_name": "Ensembl Genome Browser",
+    "url": "https://www.ensembl.org/",
+    "category": "Gene/Protein",
+    "priority": "P0",
+    "description": "Ensembl provides genome annotation, transcript isoforms, regulatory features, and comparative genomics for vertebrates and other eukaryotes.",
+    "best_practices": [
+      "Use stable Ensembl IDs (ENSG/ENST/ENSP) for reproducibility across versions",
+      "Specify genome assembly (GRCh38 vs GRCh37) explicitly",
+      "Use BioMart for bulk queries instead of REST API",
+      "Check canonical transcript when multiple isoforms exist"
+    ],
+    "key_fields": ["ensembl_gene_id", "transcript_id", "protein_id", "biotype", "chromosome", "start", "end", "strand"],
+    "pmids": ["36318249"],
+    "notes": "REST API: https://rest.ensembl.org — supports GRCh38 and GRCh37"
+  },
+
+  "pdb": {
+    "full_name": "Protein Data Bank (RCSB PDB)",
+    "url": "https://www.rcsb.org/",
+    "category": "Structure",
+    "priority": "P1",
+    "description": "The PDB is the global repository for 3D structural data of biological macromolecules determined by X-ray crystallography, NMR, and cryo-EM.",
+    "best_practices": [
+      "Check resolution (Å) — prefer <2.5 Å for drug binding studies",
+      "Verify experimental method: X-ray > cryo-EM > NMR for small-molecule binding",
+      "Use biological assembly, not asymmetric unit, for functional analysis",
+      "Check for missing residues in loops — may affect binding site analysis"
+    ],
+    "key_fields": ["pdb_id", "title", "resolution", "method", "chains", "ligands", "deposition_date"],
+    "pmids": ["33211854"],
+    "notes": "Over 220,000 structures as of 2025"
+  },
+
+  "alphafold": {
+    "full_name": "AlphaFold Protein Structure Database",
+    "url": "https://alphafold.ebi.ac.uk/",
+    "category": "Structure",
+    "priority": "P2",
+    "description": "AlphaFold DB provides AI-predicted 3D structures for nearly all known proteins. Covers >200M proteins including those without experimental structures.",
+    "best_practices": [
+      "Use pLDDT score as confidence metric: >90 very high, 70-90 confident, 50-70 low, <50 very low",
+      "Regions with pLDDT <50 are often intrinsically disordered — do not model as structured",
+      "AlphaFold structures are suitable for domain identification but not drug docking without validation",
+      "Cross-validate with experimental PDB structures when available"
+    ],
+    "key_fields": ["uniprot_accession", "plddt_score", "structure_url", "model_confidence"],
+    "pmids": ["34265844", "36657422"],
+    "notes": "AlphaFold 3 (2024) extends to nucleic acids and small molecules"
+  },
+
+  "gtex": {
+    "full_name": "GTEx (Genotype-Tissue Expression)",
+    "url": "https://gtexportal.org/",
+    "category": "Expression",
+    "priority": "P1",
+    "description": "GTEx provides gene expression data across 54 human tissues from ~1000 donors, enabling tissue-specific expression and eQTL analysis.",
+    "best_practices": [
+      "Use median TPM for tissue expression comparison",
+      "eQTL data links genetic variants to expression changes — useful for GWAS interpretation",
+      "Consider sample size per tissue (some tissues have <100 donors)",
+      "GTEx v8 (GRCh38) is the current standard; v9 adds more tissues"
+    ],
+    "key_fields": ["gene_id", "tissue", "median_tpm", "eqtl_variants"],
+    "pmids": ["23715323", "29022597", "32913098"],
+    "notes": "GTEx v8: 17,382 samples, 54 tissues, 838 donors"
+  },
+
+  "string_interactions": {
+    "full_name": "STRING Protein Interaction Network",
+    "url": "https://string-db.org/",
+    "category": "Interaction",
+    "priority": "P1",
+    "description": "STRING integrates known and predicted protein-protein interactions from experiments, databases, co-expression, text mining, and genomic context.",
+    "best_practices": [
+      "Use combined score ≥0.7 (high confidence) for reliable interactions",
+      "Distinguish interaction types: experimental evidence is most reliable",
+      "Network enrichment analysis requires appropriate background gene set",
+      "Limit to direct (1st shell) interactions for focused analysis"
+    ],
+    "key_fields": ["protein_a", "protein_b", "combined_score", "experimental_score", "database_score"],
+    "pmids": ["33237311"],
+    "notes": "STRING v12 covers 14,094 organisms and >20 billion interactions"
+  },
+
+  "kegg": {
+    "full_name": "KEGG (Kyoto Encyclopedia of Genes and Genomes)",
+    "url": "https://www.kegg.jp/",
+    "category": "Pathway",
+    "priority": "P1",
+    "description": "KEGG provides curated pathway maps, disease associations, drug information, and genome annotations for systematic analysis of gene functions.",
+    "best_practices": [
+      "Use KEGG Orthology (KO) IDs for cross-species pathway comparison",
+      "KEGG PATHWAY maps are manually curated — high reliability",
+      "Combine with Reactome for broader pathway coverage",
+      "KEGG DRUG links compounds to targets and diseases"
+    ],
+    "key_fields": ["pathway_id", "pathway_name", "genes", "compounds", "diseases"],
+    "pmids": ["33125081"],
+    "notes": "KEGG REST API: https://rest.kegg.jp/"
+  },
+
+  "reactome": {
+    "full_name": "Reactome Pathway Database",
+    "url": "https://reactome.org/",
+    "category": "Pathway",
+    "priority": "P2",
+    "description": "Reactome is a curated, peer-reviewed pathway database covering human biology with detailed reaction-level annotations and cross-species projections.",
+    "best_practices": [
+      "Reactome has more granular reaction-level detail than KEGG",
+      "Use pathway hierarchy to navigate from broad to specific processes",
+      "FDR-corrected p-values required for enrichment analysis",
+      "Cross-reference with KEGG for complementary coverage"
+    ],
+    "key_fields": ["pathway_id", "pathway_name", "reaction_count", "participant_count"],
+    "pmids": ["34788843"],
+    "notes": "Reactome covers >2,600 human pathways with >13,000 reactions"
+  },
+
+  "chembl": {
+    "full_name": "ChEMBL",
+    "url": "https://www.ebi.ac.uk/chembl/",
+    "category": "Drug",
+    "priority": "P1",
+    "description": "ChEMBL is a manually curated database of bioactive molecules with drug-like properties, containing binding, functional, and ADMET data from literature.",
+    "best_practices": [
+      "Filter by assay type: B (binding), F (functional), A (ADMET)",
+      "Use pChEMBL value (−log10 IC50/Ki/Kd) for potency comparison",
+      "Check target confidence score (1-9): 9=direct single protein",
+      "Consider selectivity across related targets before declaring a drug candidate"
+    ],
+    "key_fields": ["molecule_chembl_id", "pchembl_value", "assay_type", "target_chembl_id", "standard_type", "standard_value"],
+    "pmids": ["34886108"],
+    "notes": "ChEMBL 33: >2.4M compounds, >1.5M assays, >15,000 targets"
+  },
+
+  "opentargets_diseases": {
+    "full_name": "Open Targets Platform",
+    "url": "https://platform.opentargets.org/",
+    "category": "Disease",
+    "priority": "P1",
+    "description": "Open Targets integrates genetic, genomic, and chemical data to systematically identify and prioritise drug targets for disease.",
+    "best_practices": [
+      "Overall association score (0-1) integrates multiple evidence types",
+      "Genetic evidence (GWAS, rare variants) is most reliable for causal inference",
+      "Use tractability assessment to evaluate druggability",
+      "Filter by evidence type for specific analyses (e.g., somatic mutations for cancer)"
+    ],
+    "key_fields": ["target_id", "disease_id", "overall_score", "genetic_association", "somatic_mutation", "known_drug"],
+    "pmids": ["36399499"],
+    "notes": "Open Targets GraphQL API: https://api.platform.opentargets.org/api/v4/graphql"
+  },
+
+  "clinvar": {
+    "full_name": "ClinVar",
+    "url": "https://www.ncbi.nlm.nih.gov/clinvar/",
+    "category": "Variant",
+    "priority": "P1",
+    "description": "ClinVar is a public archive of reports of the relationships among human variations and phenotypes, with supporting evidence.",
+    "best_practices": [
+      "Focus on 'Pathogenic' and 'Likely pathogenic' variants for clinical relevance",
+      "Check review status: ★★★★ (practice guideline) > ★★★ (expert panel) > ★★ (multiple submitters)",
+      "Conflicting interpretations require manual review",
+      "Use HGVS notation for unambiguous variant description"
+    ],
+    "key_fields": ["variation_id", "clinical_significance", "review_status", "condition", "gene", "hgvs"],
+    "pmids": ["33165555"],
+    "notes": "ClinVar contains >1.5M variants as of 2025"
+  },
+
+  "gnomad": {
+    "full_name": "gnomAD (Genome Aggregation Database)",
+    "url": "https://gnomad.broadinstitute.org/",
+    "category": "Variant",
+    "priority": "P2",
+    "description": "gnomAD aggregates exome and genome sequencing data from >140,000 individuals to characterize human genetic variation and constraint.",
+    "best_practices": [
+      "Use allele frequency (AF) to assess variant rarity: AF<0.001 = rare",
+      "pLI score >0.9 indicates strong intolerance to loss-of-function variants",
+      "LOEUF <0.35 indicates high constraint (essential genes)",
+      "Filter by population-specific AF for ancestry-matched analysis"
+    ],
+    "key_fields": ["variant_id", "allele_frequency", "allele_count", "pli_score", "loeuf", "consequence"],
+    "pmids": ["32461654"],
+    "notes": "gnomAD v4: 807,162 individuals, 730M variants"
+  },
+
+  "gwas_catalog": {
+    "full_name": "GWAS Catalog",
+    "url": "https://www.ebi.ac.uk/gwas/",
+    "category": "Variant",
+    "priority": "P2",
+    "description": "The GWAS Catalog is a curated collection of published genome-wide association studies, providing SNP-trait associations with effect sizes.",
+    "best_practices": [
+      "Use p-value threshold <5×10⁻⁸ for genome-wide significance",
+      "Check replication status — single-study associations may be false positives",
+      "Consider LD structure when interpreting associated SNPs",
+      "Use mapped genes (not just nearest gene) for functional interpretation"
+    ],
+    "key_fields": ["snp_id", "trait", "p_value", "odds_ratio", "beta", "mapped_gene", "study_accession"],
+    "pmids": ["30445434"],
+    "notes": "GWAS Catalog: >6,000 publications, >500,000 associations"
+  },
+
+  "disgenet": {
+    "full_name": "DisGeNET",
+    "url": "https://www.disgenet.org/",
+    "category": "Disease",
+    "priority": "P2",
+    "description": "DisGeNET integrates gene-disease associations from multiple sources including GWAS, literature mining, and curated databases.",
+    "best_practices": [
+      "Gene-Disease Association (GDA) score (0-1) reflects evidence strength",
+      "Filter by source: curated databases > text mining for reliability",
+      "Disease Specificity Index (DSI) indicates how specific a gene is to a disease",
+      "Use EFO/UMLS disease ontology for standardized disease terms"
+    ],
+    "key_fields": ["gene_symbol", "disease_name", "score", "ei", "dsi", "dpi", "source"],
+    "pmids": ["31680165"],
+    "notes": "DisGeNET v7: >1.1M gene-disease associations"
+  },
+
+  "mirdb": {
+    "full_name": "miRDB",
+    "url": "https://mirdb.org/",
+    "category": "ncRNA",
+    "priority": "P2",
+    "description": "miRDB is a database for miRNA target prediction and functional annotation, using machine learning on seed sequence complementarity.",
+    "best_practices": [
+      "Use target score ≥80 for high-confidence predictions",
+      "Cross-validate with experimental data from miRTarBase",
+      "Consider multiple miRNA-target pairs for the same gene",
+      "Check seed sequence conservation across species for functional relevance"
+    ],
+    "key_fields": ["mirna_name", "target_gene", "target_score", "mirna_accession"],
+    "pmids": ["31504780"],
+    "notes": "miRDB v6: >3.5M predicted targets for 6,700+ human miRNAs"
+  },
+
+  "mirtarbase": {
+    "full_name": "miRTarBase",
+    "url": "https://mirtarbase.cuhk.edu.cn/",
+    "category": "ncRNA",
+    "priority": "P2",
+    "description": "miRTarBase contains experimentally validated miRNA-target interactions collected from literature.",
+    "best_practices": [
+      "Prioritize 'Strong' evidence (reporter assay, Western blot, qPCR)",
+      "Weak evidence (microarray, sequencing) requires additional validation",
+      "Check tissue/cell-type context of experimental validation",
+      "Combine with miRDB predictions for comprehensive coverage"
+    ],
+    "key_fields": ["mirna_id", "target_gene", "experiments", "support_type", "references"],
+    "pmids": ["34850920"],
+    "notes": "miRTarBase 9.0: >2.6M validated interactions"
+  },
+
+  "phosphositeplus": {
+    "full_name": "PhosphoSitePlus",
+    "url": "https://www.phosphosite.org/",
+    "category": "PTM",
+    "priority": "P2",
+    "description": "PhosphoSitePlus is the premier resource for post-translational modifications, with curated data on phosphorylation, ubiquitination, acetylation, and more.",
+    "best_practices": [
+      "Distinguish high-throughput (HTP) vs. low-throughput (LTP) evidence",
+      "LTP evidence (targeted studies) is more reliable for functional PTMs",
+      "Check regulatory function annotations for known functional sites",
+      "Use kinase-substrate relationships for signaling pathway analysis"
+    ],
+    "key_fields": ["protein", "residue", "modification_type", "evidence_type", "kinase", "function"],
+    "pmids": ["26527587"],
+    "notes": "PhosphoSitePlus: >700,000 modification sites on >18,000 proteins"
+  },
+
+  "dbptm": {
+    "full_name": "dbPTM",
+    "url": "https://awi.cuhk.edu.cn/dbPTM/",
+    "category": "PTM",
+    "priority": "P2",
+    "description": "dbPTM integrates experimentally verified PTM data from multiple sources, covering 30+ modification types.",
+    "best_practices": [
+      "Use for comprehensive PTM coverage beyond phosphorylation",
+      "Cross-reference with PhosphoSitePlus for phosphorylation sites",
+      "Check sequence context (±7 residues) for motif analysis",
+      "Filter by experimental evidence type"
+    ],
+    "key_fields": ["protein_id", "position", "residue", "ptm_type", "source"],
+    "pmids": ["34788843"],
+    "notes": "dbPTM 2022: >1.5M experimentally verified PTM sites"
+  },
+
+  "rmbase": {
+    "full_name": "RMBase",
+    "url": "https://rmbase.sysu.edu.cn/",
+    "category": "RNA Modification",
+    "priority": "P2",
+    "description": "RMBase is a comprehensive database of RNA modifications including m6A, m5C, pseudouridine, and 150+ other types across multiple species.",
+    "best_practices": [
+      "m6A is the most abundant internal mRNA modification — check DRACH motif context",
+      "Verify modification sites with multiple experimental methods (MeRIP-seq, miCLIP)",
+      "Consider tissue/cell-type specificity of RNA modifications",
+      "m6A writers (METTL3/14), erasers (FTO/ALKBH5), readers (YTHDF1/2/3) are key regulators"
+    ],
+    "key_fields": ["gene_id", "modification_type", "position", "chromosome", "strand", "cell_line"],
+    "pmids": ["27924036", "33406262"],
+    "notes": "RMBase v3: >3M modification sites, 150+ modification types"
+  },
+
+  "m6a_atlas": {
+    "full_name": "m6A-Atlas",
+    "url": "https://m6a-atlas.sysu.edu.cn/",
+    "category": "RNA Modification",
+    "priority": "P2",
+    "description": "m6A-Atlas provides a comprehensive atlas of m6A modifications with functional annotations and disease associations.",
+    "best_practices": [
+      "Cross-reference with RMBase for validation",
+      "Check m6A sites in 3'UTR — most functionally relevant for mRNA stability",
+      "m6A near stop codon affects translation efficiency",
+      "Disease-associated m6A changes may indicate regulatory dysfunction"
+    ],
+    "key_fields": ["gene_id", "m6a_site", "chromosome", "position", "tissue", "disease"],
+    "pmids": ["34986597"],
+    "notes": "m6A-Atlas 2.0: >1.7M m6A sites across 23 species"
+  },
+
+  "cpg_islands": {
+    "full_name": "CpG Island / DNA Methylation",
+    "url": "https://genome.ucsc.edu/",
+    "category": "Epigenetics",
+    "priority": "P2",
+    "description": "CpG islands are genomic regions with high CpG dinucleotide density, often associated with gene promoters. Methylation of CpG islands typically silences gene expression.",
+    "best_practices": [
+      "CpG island definition: >200 bp, GC% >50%, CpG O/E ratio >0.6",
+      "Promoter CpG methylation correlates with gene silencing in cancer",
+      "Use ENCODE WGBS data for tissue-specific methylation profiles",
+      "Distinguish CpG islands (unmethylated in normal) from shores/shelves"
+    ],
+    "key_fields": ["chromosome", "start", "end", "cpg_count", "gc_percent", "cpg_oe_ratio"],
+    "pmids": ["20212526"],
+    "notes": "Human genome: ~29,000 CpG islands, mostly in gene promoters"
+  },
+
+  "encori_mirna_target": {
+    "full_name": "ENCORI miRNA-Target",
+    "url": "https://rnasysu.com/encori/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "ENCORI (formerly starBase) provides CLIP-seq-based miRNA-target interactions and ceRNA network analysis.",
+    "best_practices": [
+      "CLIP-seq data provides direct evidence of RNA-protein binding",
+      "Use clipExpNum ≥3 for high-confidence interactions",
+      "Combine with miRDB/miRTarBase for comprehensive coverage",
+      "ceRNA analysis requires co-expression validation"
+    ],
+    "key_fields": ["mirna", "target_gene", "clip_exp_num", "degradome_num", "reporter_num"],
+    "pmids": ["24297251", "32479601"],
+    "notes": "ENCORI integrates >100 CLIP-seq datasets"
+  },
+
+  "encori_cerna": {
+    "full_name": "ENCORI ceRNA Network",
+    "url": "https://rnasysu.com/encori/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "ENCORI ceRNA module identifies competing endogenous RNA networks where lncRNAs/circRNAs sponge miRNAs to regulate mRNA expression.",
+    "best_practices": [
+      "ceRNA hypothesis requires: shared miRNA binding sites + negative correlation with miRNA + positive correlation with target mRNA",
+      "Validate ceRNA interactions with luciferase reporter assays",
+      "Consider miRNA expression level — low-expressed miRNAs cannot be effectively sponged",
+      "Network analysis should account for stoichiometry"
+    ],
+    "key_fields": ["lncrna", "mirna", "target_mrna", "correlation", "p_value"],
+    "pmids": ["32479601"],
+    "notes": "ceRNA networks are context-dependent and cell-type specific"
+  },
+
+  "encori_rbp": {
+    "full_name": "ENCORI RBP-RNA Interactions",
+    "url": "https://rnasysu.com/encori/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "ENCORI provides RNA-binding protein (RBP) interaction data from CLIP-seq experiments across multiple cell lines.",
+    "best_practices": [
+      "CLIP-seq is the gold standard for RBP-RNA interaction mapping",
+      "Check binding site location: 3'UTR binding often affects stability/translation",
+      "Multiple CLIP datasets increase confidence",
+      "RBP motif analysis can predict additional binding sites"
+    ],
+    "key_fields": ["rbp_name", "target_rna", "clip_exp_num", "binding_region"],
+    "pmids": ["32479601"],
+    "notes": "ENCORI covers >100 RBPs from ENCODE and other CLIP-seq projects"
+  },
+
+  "circbase": {
+    "full_name": "CircBase",
+    "url": "http://www.circbase.org/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "CircBase is a database of circular RNAs identified from RNA-seq data, providing circRNA IDs, genomic coordinates, and expression data.",
+    "best_practices": [
+      "Use back-splice junction reads as evidence for circRNA existence",
+      "Minimum 2 independent reads recommended for reliable detection",
+      "Check tissue/cell-type expression specificity",
+      "Distinguish exonic, intronic, and intergenic circRNAs"
+    ],
+    "key_fields": ["circ_id", "chromosome", "start", "end", "strand", "gene_name", "sample_count"],
+    "pmids": ["24297251"],
+    "notes": "CircBase: >100,000 circRNAs from multiple species"
+  },
+
+  "circrnadisease": {
+    "full_name": "CircRNA Disease Database",
+    "url": "http://cgga.org.cn:9091/circRNADisease/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "Curated database of circRNA-disease associations with experimental evidence.",
+    "best_practices": [
+      "Focus on experimentally validated associations",
+      "Check expression direction (up/down-regulated) in disease",
+      "Validate with independent datasets before functional studies",
+      "Consider circRNA-miRNA-mRNA regulatory axes"
+    ],
+    "key_fields": ["circrna_id", "disease", "expression_pattern", "experimental_method"],
+    "pmids": ["29036402"],
+    "notes": "Covers cancer, neurological, cardiovascular, and metabolic diseases"
+  },
+
+  "lncrnadisease": {
+    "full_name": "LncRNA Disease Database",
+    "url": "https://www.lncrnadisease.org/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "LncRNADisease provides experimentally supported lncRNA-disease associations and lncRNA interaction networks.",
+    "best_practices": [
+      "Filter by experimental evidence type (knockdown, overexpression, etc.)",
+      "Check lncRNA subcellular localization — nuclear vs. cytoplasmic affects function",
+      "Consider lncRNA-protein interactions for mechanistic studies",
+      "Validate expression changes in patient samples"
+    ],
+    "key_fields": ["lncrna_name", "disease", "expression_pattern", "experimental_method", "pmid"],
+    "pmids": ["31066453"],
+    "notes": "LncRNADisease v3: >50,000 lncRNA-disease associations"
+  },
+
+  "lnc2cancer": {
+    "full_name": "Lnc2Cancer",
+    "url": "https://www.bio-bigdata.net/lnc2cancer/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "Lnc2Cancer is a manually curated database of experimentally supported lncRNA-cancer associations.",
+    "best_practices": [
+      "All entries are manually curated from literature — high reliability",
+      "Check cancer type specificity",
+      "Functional mechanism annotations help prioritize candidates",
+      "Expression data from TCGA can validate associations"
+    ],
+    "key_fields": ["lncrna_name", "cancer_type", "expression_pattern", "mechanism", "pmid"],
+    "pmids": ["31066453"],
+    "notes": "Lnc2Cancer 3.0: >9,000 lncRNA-cancer associations"
+  },
+
+  "postar3": {
+    "full_name": "POSTAR3",
+    "url": "https://postar.ncrnalab.org/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "POSTAR3 provides post-transcriptional regulation data including RBP binding sites, RNA structure, and RNA modification from CLIP-seq.",
+    "best_practices": [
+      "Integrates CLIP-seq, RIP-seq, and PAR-CLIP data",
+      "Check RBP binding in context of RNA secondary structure",
+      "Multiple RBP binding sites suggest complex regulatory networks",
+      "Cross-reference with ENCORI for validation"
+    ],
+    "key_fields": ["gene_id", "rbp_name", "binding_site", "clip_type", "cell_line"],
+    "pmids": ["34986597"],
+    "notes": "POSTAR3: >1.5M RBP binding sites from 1,500+ CLIP-seq datasets"
+  },
+
+  "rnadisease": {
+    "full_name": "RNADisease",
+    "url": "https://www.rnadisease.org/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "RNADisease integrates associations between all RNA types (miRNA, lncRNA, circRNA, piRNA) and human diseases.",
+    "best_practices": [
+      "Comprehensive coverage of all ncRNA types",
+      "Filter by evidence level and experimental method",
+      "Use for initial screening before targeted validation",
+      "Cross-reference with type-specific databases for details"
+    ],
+    "key_fields": ["rna_name", "rna_type", "disease", "evidence_type", "pmid"],
+    "pmids": ["34986597"],
+    "notes": "RNADisease v4: >3M RNA-disease associations"
+  },
+
+  "timer2": {
+    "full_name": "TIMER2.0",
+    "url": "https://timer.cistrome.org/",
+    "category": "Immune",
+    "priority": "P3",
+    "description": "TIMER2.0 provides comprehensive analysis of tumor-infiltrating immune cells and their clinical relevance across TCGA cancer types.",
+    "best_practices": [
+      "Use TIMER2 algorithm for immune cell deconvolution from bulk RNA-seq",
+      "Compare multiple deconvolution methods (TIMER, CIBERSORT, XCELL) for robustness",
+      "Correlate immune infiltration with survival outcomes",
+      "Consider tumor purity when interpreting immune cell fractions"
+    ],
+    "key_fields": ["cancer_type", "gene", "immune_cell_type", "correlation", "p_value"],
+    "pmids": ["32442275"],
+    "notes": "TIMER2: covers 32 TCGA cancer types, 6 immune cell types"
+  },
+
+  "tisidb": {
+    "full_name": "TISIDB",
+    "url": "http://cis.hku.hk/TISIDB/",
+    "category": "Immune",
+    "priority": "P3",
+    "description": "TISIDB is an integrated repository for tumor-immune system interactions, providing gene-immune cell correlations across cancer types.",
+    "best_practices": [
+      "Use for immunomodulator gene analysis",
+      "Check lymphocyte infiltration correlations for immunotherapy biomarker discovery",
+      "Combine with TIMER2 for comprehensive immune analysis",
+      "Validate findings with independent cohorts"
+    ],
+    "key_fields": ["gene", "cancer_type", "immune_cell", "correlation", "immunomodulator_type"],
+    "pmids": ["31114875"],
+    "notes": "TISIDB covers 28 cancer types from TCGA"
+  },
+
+  "immport": {
+    "full_name": "ImmPort",
+    "url": "https://www.immport.org/",
+    "category": "Immune",
+    "priority": "P3",
+    "description": "ImmPort is a repository of immunology data and gene lists, including curated immune gene sets for pathway analysis.",
+    "best_practices": [
+      "Use ImmPort gene lists for immune pathway enrichment analysis",
+      "Immune gene categories: cytokines, receptors, transcription factors, etc.",
+      "Combine with GSEA for immune signature analysis",
+      "ImmPort data supports reproducible immunology research"
+    ],
+    "key_fields": ["gene_symbol", "category", "subcategory", "description"],
+    "pmids": ["26477895"],
+    "notes": "ImmPort: >6,000 immune-related genes in curated gene sets"
+  },
+
+  "hmdb": {
+    "full_name": "HMDB (Human Metabolome Database)",
+    "url": "https://hmdb.ca/",
+    "category": "Metabolomics",
+    "priority": "P3",
+    "description": "HMDB is the most comprehensive database of human metabolites, containing chemical, clinical, and biological data.",
+    "best_practices": [
+      "Use HMDB ID for unambiguous metabolite identification",
+      "Check biofluid/tissue location for sample type selection",
+      "Normal concentration ranges help identify dysregulated metabolites",
+      "Pathway associations link metabolites to biochemical processes"
+    ],
+    "key_fields": ["hmdb_id", "name", "formula", "molecular_weight", "biofluid", "pathway"],
+    "pmids": ["34986597"],
+    "notes": "HMDB 5.0: >220,000 metabolite entries"
+  },
+
+  "pharmgkb": {
+    "full_name": "PharmGKB",
+    "url": "https://www.pharmgkb.org/",
+    "category": "Drug",
+    "priority": "P3",
+    "description": "PharmGKB curates pharmacogenomic knowledge including drug-gene relationships, clinical annotations, and dosing guidelines.",
+    "best_practices": [
+      "Clinical Annotation levels 1A/1B have highest evidence for clinical use",
+      "Check FDA-approved pharmacogenomic biomarkers for clinical relevance",
+      "Variant annotations link specific SNPs to drug response",
+      "Pathway diagrams show pharmacokinetic/pharmacodynamic mechanisms"
+    ],
+    "key_fields": ["gene", "drug", "variant", "phenotype", "evidence_level", "clinical_annotation"],
+    "pmids": ["34216021"],
+    "notes": "PharmGKB: >5,000 clinical annotations, 700+ drugs"
+  },
+
+  "ttd": {
+    "full_name": "TTD (Therapeutic Target Database)",
+    "url": "https://db.idrblab.net/ttd/",
+    "category": "Drug",
+    "priority": "P3",
+    "description": "TTD provides information on therapeutic targets and corresponding drugs, including clinical trial status and mechanisms of action.",
+    "best_practices": [
+      "Filter by target status: successful, clinical trial, research",
+      "Check drug approval status and clinical trial phase",
+      "Mechanism of action annotations guide drug repurposing",
+      "Cross-reference with ChEMBL for detailed bioactivity data"
+    ],
+    "key_fields": ["target_id", "target_name", "drug_name", "drug_status", "moa", "disease"],
+    "pmids": ["34718717"],
+    "notes": "TTD 2022: >3,400 targets, >38,000 drugs"
+  },
+
+  "drugbank_open": {
+    "full_name": "DrugBank (Open Data)",
+    "url": "https://go.drugbank.com/",
+    "category": "Drug",
+    "priority": "P3",
+    "description": "DrugBank combines detailed drug data with comprehensive drug target information, including pharmacology, interactions, and ADMET properties.",
+    "best_practices": [
+      "DrugBank ID is the standard identifier for drug cross-referencing",
+      "Check drug-drug interactions for combination therapy analysis",
+      "ADMET properties guide drug optimization",
+      "Target binding affinity data supports structure-activity relationship analysis"
+    ],
+    "key_fields": ["drugbank_id", "name", "groups", "targets", "mechanism", "indication"],
+    "pmids": ["34752579"],
+    "notes": "DrugBank 5.1: >14,000 drugs, >5,000 targets"
+  },
+
+  "omim": {
+    "full_name": "OMIM (Online Mendelian Inheritance in Man)",
+    "url": "https://www.omim.org/",
+    "category": "Disease",
+    "priority": "P3",
+    "description": "OMIM is the authoritative compendium of human genes and genetic disorders, with detailed clinical and molecular information.",
+    "best_practices": [
+      "OMIM MIM numbers are stable identifiers for genetic disorders",
+      "Check inheritance pattern (AD, AR, XL) for genetic counseling",
+      "Allelic variants section lists known pathogenic mutations",
+      "Gene-phenotype relationships are manually curated"
+    ],
+    "key_fields": ["mim_number", "title", "gene_symbol", "inheritance", "phenotype"],
+    "pmids": ["30445434"],
+    "notes": "OMIM: >26,000 entries, >7,000 genes with known phenotypes"
+  },
+
+  "pubchem": {
+    "full_name": "PubChem",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/",
+    "category": "Drug",
+    "priority": "P3",
+    "description": "PubChem is the world's largest collection of freely accessible chemical information, including bioassay data and biological activities.",
+    "best_practices": [
+      "Use CID (Compound ID) for unambiguous compound identification",
+      "BioAssay data provides activity against specific targets",
+      "Structure similarity search identifies analogs",
+      "Cross-reference with ChEMBL for curated bioactivity data"
+    ],
+    "key_fields": ["cid", "iupac_name", "molecular_formula", "molecular_weight", "canonical_smiles", "inchikey"],
+    "pmids": ["34986597"],
+    "notes": "PubChem: >115M compounds, >300M bioactivities"
+  },
+
+  "herb_api": {
+    "full_name": "HERB (Traditional Chinese Medicine Database)",
+    "url": "https://herb.ac.cn/",
+    "category": "TCM",
+    "priority": "P3",
+    "description": "HERB is a high-throughput experiment- and reference-guided database of traditional Chinese medicine, linking herbs, ingredients, and targets.",
+    "best_practices": [
+      "Use for network pharmacology analysis of TCM formulas",
+      "Ingredient-target interactions are computationally predicted — validate experimentally",
+      "Check ingredient bioavailability and drug-likeness (Lipinski's rule)",
+      "Combine with KEGG pathway analysis for mechanism elucidation"
+    ],
+    "key_fields": ["herb_name", "ingredient", "target_gene", "score", "reference"],
+    "pmids": ["34986597"],
+    "notes": "HERB: >12,000 herbs, >50,000 ingredients, >6,000 targets"
+  },
+
+  "sirna_design": {
+    "full_name": "siRNA Design Tools",
+    "url": "https://www.thermofisher.com/order/oligodesigner/",
+    "category": "Design Tools",
+    "priority": "P2",
+    "description": "siRNA design tools predict effective siRNA sequences for gene knockdown based on thermodynamic rules and off-target prediction.",
+    "best_practices": [
+      "Target 3'UTR or coding sequence — avoid 5'UTR and start codon regions",
+      "GC content 30-52% for optimal efficacy",
+      "Check off-target effects using BLAST against transcriptome",
+      "Design 3-5 siRNAs per gene and validate experimentally",
+      "Negative control siRNA should have no homology to target genome"
+    ],
+    "key_fields": ["target_sequence", "sirna_sense", "sirna_antisense", "gc_content", "off_target_score"],
+    "pmids": ["12110901"],
+    "notes": "Effective siRNA: 19-21 nt duplex with 2-nt 3' overhangs"
+  },
+
+  "primer_design": {
+    "full_name": "Primer Design (Primer3/NCBI Primer-BLAST)",
+    "url": "https://www.ncbi.nlm.nih.gov/tools/primer-blast/",
+    "category": "Design Tools",
+    "priority": "P2",
+    "description": "Primer design tools generate PCR primers with optimal Tm, GC content, and specificity for the target sequence.",
+    "best_practices": [
+      "Optimal Tm: 58-62°C for standard PCR",
+      "GC content: 40-60%",
+      "Avoid runs of >4 identical nucleotides",
+      "Check primer specificity with BLAST before ordering",
+      "For RT-qPCR: span exon-exon junction to avoid genomic DNA amplification"
+    ],
+    "key_fields": ["forward_primer", "reverse_primer", "tm", "gc_content", "product_size", "specificity"],
+    "pmids": ["12824337"],
+    "notes": "Primer-BLAST checks specificity against RefSeq transcriptome"
+  },
+
+  "gprofiler_enrichment": {
+    "full_name": "g:Profiler Pathway Enrichment",
+    "url": "https://biit.cs.ut.ee/gprofiler/",
+    "category": "Pathway",
+    "priority": "P2",
+    "description": "g:Profiler performs functional enrichment analysis using GO, KEGG, Reactome, and other gene set databases with multiple testing correction.",
+    "best_practices": [
+      "Use g:SCS (Set Counts and Sizes) correction — more appropriate than Bonferroni for gene sets",
+      "Provide appropriate background gene list (expressed genes, not all genes)",
+      "Interpret GO Biological Process, Molecular Function, and Cellular Component separately",
+      "Filter results by gene set size (min 5, max 500) to avoid trivial terms"
+    ],
+    "key_fields": ["term_id", "term_name", "p_value", "adjusted_p_value", "gene_count", "intersection"],
+    "pmids": ["31066453"],
+    "notes": "g:Profiler supports 500+ organisms and 40+ gene set databases"
+  },
+
+  "orf_peptide": {
+    "full_name": "ORF/Peptide Analysis (NCBI ORF Finder + PeptideAtlas)",
+    "url": "https://www.ncbi.nlm.nih.gov/orffinder/",
+    "category": "ORF/Peptide",
+    "priority": "P3",
+    "description": "ORF analysis identifies open reading frames and predicted peptides; PeptideAtlas provides experimentally detected peptides from mass spectrometry.",
+    "best_practices": [
+      "Minimum ORF length: 100 aa for protein-coding prediction",
+      "Check Kozak sequence context for translation initiation efficiency",
+      "PeptideAtlas peptides are experimentally validated by MS/MS",
+      "Consider all 6 reading frames for comprehensive ORF analysis"
+    ],
+    "key_fields": ["orf_start", "orf_end", "orf_length", "frame", "peptide_sequence", "ms_evidence"],
+    "pmids": ["25355515"],
+    "notes": "NCBI ORF Finder supports genetic code selection for non-standard organisms"
+  },
+
+  "protein_advanced": {
+    "full_name": "Protein Advanced Analysis (InterPro/Pfam/DisProt/ELM)",
+    "url": "https://www.ebi.ac.uk/interpro/",
+    "category": "Protein",
+    "priority": "P3",
+    "description": "Advanced protein analysis including domain architecture (InterPro/Pfam), intrinsic disorder (DisProt/MobiDB), and linear motifs (ELM).",
+    "best_practices": [
+      "InterPro integrates 13 member databases for comprehensive domain annotation",
+      "Pfam domains are the most widely used for protein family classification",
+      "DisProt provides experimentally validated disordered regions",
+      "ELM motifs are short linear motifs (SLiMs) mediating protein interactions"
+    ],
+    "key_fields": ["domain_id", "domain_name", "start", "end", "e_value", "disorder_score"],
+    "pmids": ["34986597"],
+    "notes": "InterPro 95: >40,000 entries covering >80% of UniProt sequences"
+  },
+
+  "ptm_advanced": {
+    "full_name": "Advanced PTM Analysis (iPTMnet/PhosphoELM/GlyConnect/DEPOD)",
+    "url": "https://research.bioinformatics.udel.edu/iptmnet/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "Advanced PTM analysis integrating multiple specialized databases for phosphorylation, glycosylation, SUMOylation, and phosphatase substrates.",
+    "best_practices": [
+      "iPTMnet integrates PTM data from 11 databases for comprehensive coverage",
+      "PhosphoELM focuses on experimentally verified phosphorylation sites",
+      "GlyConnect provides glycan structure information for glycosylation sites",
+      "DEPOD is the only dedicated phosphatase-substrate database"
+    ],
+    "key_fields": ["protein_id", "site", "ptm_type", "enzyme", "source_db"],
+    "pmids": ["26527587"],
+    "notes": "iPTMnet: >1.5M PTM sites from 11 integrated databases"
+  },
+
+  "geo": {
+    "full_name": "GEO (Gene Expression Omnibus)",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/",
+    "category": "Expression",
+    "priority": "P2",
+    "description": "GEO is the largest public repository of high-throughput functional genomics data including microarray and RNA-seq experiments.",
+    "best_practices": [
+      "Use GEO2R for differential expression analysis within GEO",
+      "Check sample metadata carefully — batch effects are common",
+      "Prefer datasets with >6 samples per group for statistical power",
+      "Validate findings across multiple independent datasets"
+    ],
+    "key_fields": ["gse_id", "gpl_id", "gsm_id", "title", "organism", "experiment_type"],
+    "pmids": ["33175055"],
+    "notes": "GEO: >4 million samples from >200,000 studies"
+  },
+
+  "string_network": {
+    "full_name": "STRING Network Image",
+    "url": "https://string-db.org/",
+    "category": "Interaction",
+    "priority": "P3",
+    "description": "STRING network visualization provides interaction network images for publication-quality figures.",
+    "best_practices": [
+      "Use minimum interaction score 0.7 for publication figures",
+      "Limit network to 50-100 nodes for readability",
+      "Color nodes by functional category or expression level",
+      "Export as SVG for vector graphics in publications"
+    ],
+    "key_fields": ["network_image_url", "node_count", "edge_count"],
+    "pmids": ["33237311"],
+    "notes": "STRING network images can be embedded directly in reports"
+  },
+
+  "iedb": {
+    "full_name": "IEDB (Immune Epitope Database)",
+    "url": "https://www.iedb.org/",
+    "category": "Immune/Peptide",
+    "priority": "P3",
+    "description": "IEDB contains experimentally characterized immune epitopes (T cell and B cell) with MHC binding predictions.",
+    "best_practices": [
+      "Filter by assay type: T cell assays vs. B cell assays",
+      "MHC-I epitopes: 8-11 aa; MHC-II epitopes: 13-25 aa",
+      "Use NetMHCpan for MHC binding prediction",
+      "Consider HLA allele frequency in target population for vaccine design"
+    ],
+    "key_fields": ["epitope_id", "epitope_sequence", "mhc_allele", "assay_type", "antigen_source"],
+    "pmids": ["34986597"],
+    "notes": "IEDB: >1.5M epitope records from >30,000 publications"
+  },
+
+  "glyconnect": {
+    "full_name": "GlyConnect",
+    "url": "https://glyconnect.expasy.org/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "GlyConnect is a platform for glycoproteomics data, linking proteins to their glycosylation sites and glycan structures.",
+    "best_practices": [
+      "N-glycosylation occurs at NxS/T sequons (x ≠ P)",
+      "O-glycosylation is less predictable — requires experimental validation",
+      "Glycan structures affect protein folding, stability, and interactions",
+      "Cross-reference with UniProt glycosylation annotations"
+    ],
+    "key_fields": ["protein_id", "glycosylation_site", "glycan_id", "glycan_type", "evidence"],
+    "pmids": ["34986597"],
+    "notes": "GlyConnect: >10,000 glycoproteins with structural glycan data"
+  },
+
+  "glygen": {
+    "full_name": "GlyGen",
+    "url": "https://www.glygen.org/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "GlyGen is a data integration and dissemination project for carbohydrate and glycoconjugate-related data.",
+    "best_practices": [
+      "Use GlyTouCan IDs for standardized glycan identification",
+      "Combine with GlyConnect for comprehensive glycosylation analysis",
+      "Check species-specific glycosylation patterns",
+      "Glycan microheterogeneity is common — multiple glycoforms per site"
+    ],
+    "key_fields": ["protein_id", "site", "glycan_id", "evidence_type"],
+    "pmids": ["34986597"],
+    "notes": "GlyGen integrates data from GlyTouCan, UniProt, and other sources"
+  },
+
+  "iptmnet": {
+    "full_name": "iPTMnet",
+    "url": "https://research.bioinformatics.udel.edu/iptmnet/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "iPTMnet integrates PTM information from 11 databases including PhosphoSitePlus, UniProt, and HPRD.",
+    "best_practices": [
+      "Use for comprehensive PTM coverage across multiple databases",
+      "Check enzyme-substrate relationships for signaling analysis",
+      "PTM network analysis reveals regulatory cascades",
+      "Cross-reference with PhosphoSitePlus for functional annotations"
+    ],
+    "key_fields": ["protein_id", "site", "ptm_type", "enzyme", "source"],
+    "pmids": ["26527587"],
+    "notes": "iPTMnet: >1.5M PTM sites from 11 integrated databases"
+  },
+
+  "phosphoelm": {
+    "full_name": "PhosphoELM",
+    "url": "http://phospho.elm.eu.org/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "PhosphoELM is a database of experimentally verified phosphorylation sites in eukaryotic proteins.",
+    "best_practices": [
+      "All entries are experimentally verified — high reliability",
+      "Check kinase annotations for signaling pathway context",
+      "Sequence context (±7 residues) enables motif analysis",
+      "Cross-reference with PhosphoSitePlus for additional annotations"
+    ],
+    "key_fields": ["protein_id", "position", "residue", "kinase", "pmid"],
+    "pmids": ["15221759"],
+    "notes": "PhosphoELM: >42,000 phosphorylation sites"
+  },
+
+  "netphos": {
+    "full_name": "NetPhos 3.1",
+    "url": "https://services.healthtech.dtu.dk/services/NetPhos-3.1/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "NetPhos predicts serine, threonine, and tyrosine phosphorylation sites in eukaryotic proteins using neural networks.",
+    "best_practices": [
+      "Score >0.5 indicates predicted phosphorylation site",
+      "Higher scores (>0.9) indicate high-confidence predictions",
+      "Combine with experimental data from PhosphoSitePlus",
+      "Kinase-specific predictions available in NetPhosK"
+    ],
+    "key_fields": ["position", "residue", "score", "kinase"],
+    "pmids": ["10871264"],
+    "notes": "NetPhos 3.1 predicts phosphorylation for S, T, Y residues"
+  },
+
+  "depod": {
+    "full_name": "DEPOD (Dephosphorylation Database)",
+    "url": "https://depod.bioss.uni-freiburg.de/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "DEPOD is the first comprehensive database of human phosphatases and their substrates, complementing kinase-substrate databases.",
+    "best_practices": [
+      "Phosphatases are often overlooked in signaling analysis — DEPOD fills this gap",
+      "Check phosphatase-substrate specificity for regulatory network analysis",
+      "Combine with kinase data for complete phosphorylation cycle analysis",
+      "Many phosphatases are potential drug targets"
+    ],
+    "key_fields": ["phosphatase", "substrate", "site", "evidence", "pmid"],
+    "pmids": ["24214965"],
+    "notes": "DEPOD: >500 phosphatase-substrate relationships"
+  },
+
+  "peptide_atlas": {
+    "full_name": "PeptideAtlas",
+    "url": "https://peptideatlas.org/",
+    "category": "Proteomics",
+    "priority": "P3",
+    "description": "PeptideAtlas provides experimentally detected peptides from mass spectrometry experiments, enabling proteotypic peptide selection.",
+    "best_practices": [
+      "Use proteotypic peptides (unique to one protein) for targeted proteomics",
+      "Check detection frequency across experiments for reliability",
+      "Combine with UniProt for sequence context",
+      "PeptideAtlas builds are tissue/organism specific"
+    ],
+    "key_fields": ["peptide_sequence", "protein_id", "detection_count", "best_probability"],
+    "pmids": ["34986597"],
+    "notes": "PeptideAtlas: >100M peptide identifications from >1,000 experiments"
+  },
+
+  "jaspar": {
+    "full_name": "JASPAR CORE",
+    "url": "https://jaspar.elixir.no/",
+    "category": "Regulation",
+    "priority": "P2",
+    "description": "JASPAR is the gold standard database of transcription factor binding profiles (position frequency matrices) for eukaryotes.",
+    "best_practices": [
+      "Use JASPAR CORE (non-redundant, curated) rather than JASPAR ALL",
+      "Relative profile score threshold ≥0.8 for high-confidence TFBS prediction",
+      "Cross-validate predicted TFBS with ChIP-seq data from ENCODE",
+      "Consider TF expression in the tissue of interest"
+    ],
+    "key_fields": ["matrix_id", "tf_name", "tf_class", "species", "pfm"],
+    "pmids": ["36382197"],
+    "notes": "JASPAR 2022: 1,210 non-redundant profiles for 131 TF families"
+  },
+
+  "biogrid": {
+    "full_name": "BioGRID",
+    "url": "https://thebiogrid.org/",
+    "category": "Interaction",
+    "priority": "P2",
+    "description": "BioGRID is a curated database of protein and genetic interactions from literature, complementing STRING with manually curated data.",
+    "best_practices": [
+      "BioGRID focuses on binary interactions from low-throughput experiments",
+      "Filter by experimental system: two-hybrid, co-immunoprecipitation, etc.",
+      "High-throughput screens may have high false-positive rates",
+      "Cross-reference with STRING for combined confidence scores"
+    ],
+    "key_fields": ["interactor_a", "interactor_b", "experimental_system", "throughput", "pmid"],
+    "pmids": ["33070389"],
+    "notes": "BioGRID 4.4: >2.2M interactions for 72,000+ proteins"
+  },
+
+  "ncbi_protein": {
+    "full_name": "NCBI Protein",
+    "url": "https://www.ncbi.nlm.nih.gov/protein/",
+    "category": "Gene/Protein",
+    "priority": "P2",
+    "description": "NCBI Protein database contains protein sequences from multiple sources including RefSeq, Swiss-Prot, and translated nucleotide records.",
+    "best_practices": [
+      "Use RefSeq accessions (NP_/XP_) for stable, versioned protein records",
+      "RefSeq proteins are computationally predicted — verify with UniProt for functional annotations",
+      "Use for BLAST searches against the non-redundant protein database",
+      "Check isoform coverage when multiple transcript variants exist"
+    ],
+    "key_fields": ["accession", "protein_name", "organism", "length", "sequence"],
+    "pmids": ["25355515"],
+    "notes": "NCBI Protein: >500M sequences in the non-redundant database"
+  },
+
+  "cbioportal": {
+    "full_name": "cBioPortal for Cancer Genomics",
+    "url": "https://www.cbioportal.org/",
+    "category": "Cancer Genomics",
+    "priority": "P2",
+    "description": "cBioPortal provides visualization and analysis of cancer genomics data from TCGA, ICGC, and other large-scale studies.",
+    "best_practices": [
+      "Use OncoPrint to visualize alteration frequencies across cancer types",
+      "Mutation frequency >5% in a cancer type suggests driver gene status",
+      "Check co-occurrence and mutual exclusivity for synthetic lethality analysis",
+      "Survival analysis requires careful patient stratification"
+    ],
+    "key_fields": ["cancer_type", "alteration_frequency", "mutation_type", "copy_number", "expression"],
+    "pmids": ["23550210", "31647846"],
+    "notes": "cBioPortal: >300 cancer studies, >100,000 patient samples"
+  },
+
+  "apd3": {
+    "full_name": "APD3 (Antimicrobial Peptide Database)",
+    "url": "https://aps.unmc.edu/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "APD3 is the most comprehensive database of antimicrobial peptides with structural, functional, and activity data.",
+    "best_practices": [
+      "Filter by activity type: antibacterial, antifungal, antiviral, anticancer",
+      "Check minimum inhibitory concentration (MIC) for potency comparison",
+      "Cationic and amphipathic AMPs are most common — check charge and hydrophobicity",
+      "Consider hemolytic activity for therapeutic applications"
+    ],
+    "key_fields": ["apd_id", "peptide_name", "sequence", "activity", "mic", "charge", "hydrophobicity"],
+    "pmids": ["24214965"],
+    "notes": "APD3: >3,000 antimicrobial peptides from natural sources"
+  },
+
+  "dbamp": {
+    "full_name": "dbAMP",
+    "url": "https://dbamp.cmdm.tw/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "dbAMP is a comprehensive database of antimicrobial peptides with experimental activity data and structural information.",
+    "best_practices": [
+      "Cross-reference with APD3 for comprehensive AMP coverage",
+      "Check target organism specificity",
+      "Structural features (alpha-helix, beta-sheet) affect mechanism of action",
+      "Use for training machine learning models for AMP prediction"
+    ],
+    "key_fields": ["amp_id", "sequence", "activity", "target_organism", "structure_type"],
+    "pmids": ["34986597"],
+    "notes": "dbAMP 2.0: >4,000 experimentally validated AMPs"
+  },
+
+  "camp": {
+    "full_name": "CAMP R3 (Collection of Anti-Microbial Peptides)",
+    "url": "http://www.camp3.bicnirrh.res.in/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "CAMP R3 provides a collection of antimicrobial peptides with prediction tools for AMP activity.",
+    "best_practices": [
+      "Use CAMP prediction server for novel AMP identification",
+      "SVM and random forest models available for activity prediction",
+      "Cross-validate predictions with APD3 and dbAMP",
+      "Consider peptide length (typically 10-50 aa) and charge (+2 to +9)"
+    ],
+    "key_fields": ["camp_id", "sequence", "activity", "prediction_score"],
+    "pmids": ["24214965"],
+    "notes": "CAMP R3: >10,000 AMP sequences with prediction tools"
+  },
+
+  "conoserver": {
+    "full_name": "ConoServer",
+    "url": "https://www.conoserver.org/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "ConoServer is a database of conotoxins — bioactive peptides from cone snails with high pharmacological relevance.",
+    "best_practices": [
+      "Conotoxins are highly selective ion channel modulators — useful for neuroscience research",
+      "Check disulfide bond patterns for structural classification",
+      "Many conotoxins are leads for pain therapeutics (e.g., ziconotide/Prialt)",
+      "Cross-reference with IEDB for immune epitope data"
+    ],
+    "key_fields": ["conotoxin_id", "sequence", "species", "pharmacological_target", "disulfide_pattern"],
+    "pmids": ["24214965"],
+    "notes": "ConoServer: >5,000 conotoxin sequences from 700+ cone snail species"
+  },
+
+  "pepbdb": {
+    "full_name": "PepBDB (Peptide-Binding Database)",
+    "url": "http://huanglab.phys.hust.edu.cn/pepbdb/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "PepBDB provides structural data of protein-peptide complexes from PDB, enabling peptide binding mode analysis.",
+    "best_practices": [
+      "Use for peptide drug design and binding mode prediction",
+      "Check resolution of co-crystal structures",
+      "Peptide binding hotspots can guide peptidomimetic design",
+      "Cross-reference with PDB for full structural context"
+    ],
+    "key_fields": ["pdb_id", "peptide_sequence", "receptor_protein", "binding_affinity"],
+    "pmids": ["34986597"],
+    "notes": "PepBDB: >13,000 protein-peptide complex structures"
+  },
+
+  "sapdb": {
+    "full_name": "SAPdb (Self-Assembling Peptide Database)",
+    "url": "https://www.bicnirrh.res.in/sapdb/",
+    "category": "Peptide",
+    "priority": "P3",
+    "description": "SAPdb contains self-assembling peptides with applications in biomaterials and drug delivery.",
+    "best_practices": [
+      "Self-assembling peptides form nanostructures (nanotubes, hydrogels, fibers)",
+      "Check assembly conditions (pH, concentration, temperature)",
+      "Applications: tissue engineering, drug delivery, biosensors",
+      "Cross-reference with APD3 for antimicrobial self-assembling peptides"
+    ],
+    "key_fields": ["sap_id", "sequence", "assembly_type", "application", "conditions"],
+    "pmids": ["34986597"],
+    "notes": "SAPdb: >1,000 self-assembling peptide sequences"
+  },
+
+  "interpro": {
+    "full_name": "InterPro",
+    "url": "https://www.ebi.ac.uk/interpro/",
+    "category": "Protein Domain",
+    "priority": "P3",
+    "description": "InterPro integrates 13 protein family and domain databases (Pfam, PROSITE, SMART, etc.) for comprehensive protein annotation.",
+    "best_practices": [
+      "InterPro entries integrate multiple member databases — use for comprehensive coverage",
+      "Check E-value thresholds for domain predictions",
+      "Homologous superfamily entries provide evolutionary context",
+      "Use InterProScan for novel sequence annotation"
+    ],
+    "key_fields": ["interpro_id", "entry_name", "entry_type", "start", "end", "e_value"],
+    "pmids": ["34986597"],
+    "notes": "InterPro 95: >40,000 entries, 13 member databases"
+  },
+
+  "pfam": {
+    "full_name": "Pfam",
+    "url": "https://pfam.xfam.org/",
+    "category": "Protein Domain",
+    "priority": "P3",
+    "description": "Pfam is the most widely used database of protein families and domains, based on hidden Markov models (HMMs).",
+    "best_practices": [
+      "Pfam-A entries are manually curated — use for reliable domain annotation",
+      "Check gathering threshold (GA) for domain significance",
+      "Clan membership groups related Pfam families",
+      "Pfam is now maintained as part of InterPro"
+    ],
+    "key_fields": ["pfam_id", "domain_name", "clan", "start", "end", "e_value"],
+    "pmids": ["34986597"],
+    "notes": "Pfam 35: >19,000 families covering >80% of UniProt sequences"
+  },
+
+  "prosite": {
+    "full_name": "PROSITE",
+    "url": "https://prosite.expasy.org/",
+    "category": "Protein Domain",
+    "priority": "P3",
+    "description": "PROSITE contains patterns and profiles for protein families and functional sites, including post-translational modification sites.",
+    "best_practices": [
+      "PROSITE patterns are short, specific sequence motifs",
+      "PROSITE profiles (HMMs) are more sensitive than patterns",
+      "Check for known functional sites (phosphorylation, glycosylation, etc.)",
+      "Cross-reference with UniProt for validated annotations"
+    ],
+    "key_fields": ["prosite_id", "pattern", "description", "true_positives", "false_positives"],
+    "pmids": ["34986597"],
+    "notes": "PROSITE 2022: >1,800 entries covering protein families and functional sites"
+  },
+
+  "cath_scop": {
+    "full_name": "CATH/SCOP Structural Classification",
+    "url": "https://www.cathdb.info/",
+    "category": "Structure",
+    "priority": "P3",
+    "description": "CATH and SCOP provide hierarchical structural classifications of protein domains based on fold topology.",
+    "best_practices": [
+      "CATH hierarchy: Class → Architecture → Topology → Homologous superfamily",
+      "SCOP hierarchy: Class → Fold → Superfamily → Family",
+      "Structural classification reveals evolutionary relationships not apparent from sequence",
+      "Use for identifying structural analogs for drug repurposing"
+    ],
+    "key_fields": ["cath_id", "class", "architecture", "topology", "superfamily"],
+    "pmids": ["34986597"],
+    "notes": "CATH v4.3: >500,000 domain structures classified into 6,000+ superfamilies"
+  },
+
+  "elm": {
+    "full_name": "ELM (Eukaryotic Linear Motif Resource)",
+    "url": "http://elm.eu.org/",
+    "category": "Protein",
+    "priority": "P3",
+    "description": "ELM provides a database of short linear motifs (SLiMs) that mediate protein-protein interactions and post-translational modifications.",
+    "best_practices": [
+      "SLiMs are typically 3-10 aa — context (accessibility, conservation) is critical",
+      "Check structural accessibility of predicted motifs",
+      "ELM classes: CLV (cleavage), DEG (degradation), DOC (docking), LIG (ligand), MOD (modification), TRG (targeting)",
+      "Validate predicted motifs with mutagenesis experiments"
+    ],
+    "key_fields": ["elm_id", "elm_class", "pattern", "start", "end", "probability"],
+    "pmids": ["34986597"],
+    "notes": "ELM 2022: >300 motif classes, >3,000 experimentally validated instances"
+  },
+
+  "disprot": {
+    "full_name": "DisProt",
+    "url": "https://disprot.org/",
+    "category": "Protein",
+    "priority": "P3",
+    "description": "DisProt is the primary database of experimentally characterized intrinsically disordered proteins and regions (IDPs/IDRs).",
+    "best_practices": [
+      "All DisProt entries are experimentally validated — high reliability",
+      "IDRs often mediate protein-protein interactions through SLiMs",
+      "Disorder is functionally important: signaling, regulation, phase separation",
+      "Cross-reference with MobiDB for predicted disorder"
+    ],
+    "key_fields": ["disprot_id", "protein_id", "region_start", "region_end", "evidence_type"],
+    "pmids": ["34986597"],
+    "notes": "DisProt 2022: >2,000 proteins with >4,000 experimentally validated disordered regions"
+  },
+
+  "mobidb": {
+    "full_name": "MobiDB",
+    "url": "https://mobidb.org/",
+    "category": "Protein",
+    "priority": "P3",
+    "description": "MobiDB integrates experimental and predicted intrinsic disorder data for all UniProt proteins.",
+    "best_practices": [
+      "MobiDB consensus disorder combines 10+ predictors for robust predictions",
+      "Regions with >50% predictor agreement are high-confidence disordered",
+      "Check for functional annotations of disordered regions",
+      "Cross-reference with DisProt for experimentally validated regions"
+    ],
+    "key_fields": ["uniprot_id", "region_start", "region_end", "disorder_score", "evidence"],
+    "pmids": ["34986597"],
+    "notes": "MobiDB covers all ~570K Swiss-Prot proteins with disorder predictions"
+  },
+
+  "protabank": {
+    "full_name": "ProtaBank",
+    "url": "https://protabank.org/",
+    "category": "Protein",
+    "priority": "P3",
+    "description": "ProtaBank is a repository of protein stability and folding data from mutagenesis experiments.",
+    "best_practices": [
+      "ΔΔG values indicate mutation effect on stability: positive = destabilizing",
+      "ΔTm values indicate change in melting temperature",
+      "Use for training stability prediction models",
+      "Cross-reference with PDB for structural context of mutations"
+    ],
+    "key_fields": ["protein_id", "mutation", "ddg", "dtm", "experimental_method"],
+    "pmids": ["34986597"],
+    "notes": "ProtaBank: >350,000 stability measurements for >3,000 proteins"
+  },
+
+  "proteomicsdb": {
+    "full_name": "ProteomicsDB",
+    "url": "https://www.proteomicsdb.org/",
+    "category": "Proteomics",
+    "priority": "P3",
+    "description": "ProteomicsDB is a human proteome resource providing protein expression data across tissues, cell lines, and body fluids.",
+    "best_practices": [
+      "Use for tissue-specific protein expression validation",
+      "Spectral counts and iBAQ values for quantitative comparison",
+      "Cross-reference with GTEx for mRNA-protein correlation",
+      "Drug sensitivity data available for cancer cell lines"
+    ],
+    "key_fields": ["protein_id", "tissue", "expression_value", "cell_line"],
+    "pmids": ["34986597"],
+    "notes": "ProteomicsDB: >18,000 proteins detected across 60+ tissues"
+  },
+
+  "hpa": {
+    "full_name": "Human Protein Atlas (HPA)",
+    "url": "https://www.proteinatlas.org/",
+    "category": "Expression",
+    "priority": "P3",
+    "description": "The Human Protein Atlas provides protein expression data from immunohistochemistry, RNA-seq, and single-cell data across human tissues and cancers.",
+    "best_practices": [
+      "IHC staining intensity: negative, low, medium, high",
+      "Cross-reference RNA and protein expression — discordance may indicate post-transcriptional regulation",
+      "Cancer atlas shows expression in tumor vs. normal tissue",
+      "Single-cell type atlas provides cell-type resolution"
+    ],
+    "key_fields": ["gene_id", "tissue", "cell_type", "rna_expression", "protein_expression", "reliability"],
+    "pmids": ["34986597"],
+    "notes": "HPA v22: >17,000 proteins with tissue/cell-type expression data"
+  },
+
+  "sumosp": {
+    "full_name": "SUMOsp / GPS-SUMO",
+    "url": "http://sumosp.biocuckoo.cn/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "SUMOsp predicts SUMOylation sites in proteins using machine learning on sequence features.",
+    "best_practices": [
+      "Consensus SUMO motif: ψKxE (ψ=hydrophobic, K=target lysine, x=any, E=glutamate)",
+      "High-confidence predictions (score >2.5) are more reliable",
+      "Cross-reference with PhosphoSitePlus for experimentally validated sites",
+      "SUMOylation affects protein localization, stability, and interactions"
+    ],
+    "key_fields": ["protein_id", "position", "residue", "score", "motif"],
+    "pmids": ["26527587"],
+    "notes": "SUMOsp 2.0: predicts SUMO-1, SUMO-2/3 sites with high accuracy"
+  },
+
+  "ubpred": {
+    "full_name": "UbPred",
+    "url": "http://www.ubpred.org/",
+    "category": "PTM",
+    "priority": "P3",
+    "description": "UbPred predicts ubiquitination sites in proteins using random forest models trained on experimentally verified sites.",
+    "best_practices": [
+      "High-confidence predictions (score >0.84) are most reliable",
+      "Ubiquitination on lysine residues — check sequence context",
+      "Cross-reference with PhosphoSitePlus for validated ubiquitination sites",
+      "Ubiquitination can signal for proteasomal degradation or alter protein function"
+    ],
+    "key_fields": ["protein_id", "position", "residue", "score", "confidence"],
+    "pmids": ["26527587"],
+    "notes": "UbPred: trained on >1,000 experimentally verified ubiquitination sites"
+  },
+
+  "circfunbase": {
+    "full_name": "CircFunBase",
+    "url": "https://bis.zju.edu.cn/CircFunBase/",
+    "category": "ncRNA",
+    "priority": "P3",
+    "description": "CircFunBase is a database of functional circular RNAs with experimentally validated functions and disease associations.",
+    "best_practices": [
+      "All entries have experimental functional evidence",
+      "Check circRNA function: miRNA sponge, protein scaffold, translation template",
+      "Tissue/cell-type specificity is important for functional interpretation",
+      "Cross-reference with CircBase for expression data"
+    ],
+    "key_fields": ["circrna_id", "function_type", "disease", "experimental_method", "pmid"],
+    "pmids": ["34986597"],
+    "notes": "CircFunBase: >1,000 functionally characterized circRNAs"
+  }
+}

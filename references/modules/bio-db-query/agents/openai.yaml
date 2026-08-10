@@ -1,0 +1,5 @@
+interface:
+  display_name: Bio DB Query Skill
+  short_description: 基因蛋白数据库查询
+  default_prompt: Use $bio-db-query-skill-v4-2 to query gene or protein databases
+    and produce structured bioinformatics outputs.

@@ -1,0 +1,3 @@
+display_name: Nsfc Template Filler V14 Core
+short_description: NSFC 模板核心
+default_prompt: 请调用 $nsfc-template-filler-v14-core 技能，并严格遵循 SKILL.md 中的步骤完成当前请求。

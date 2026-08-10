@@ -1,0 +1,7 @@
+interface:
+  display_name: "Manuscript and Keti Revision"
+  short_description: "Revise manuscripts/keti in two modes: self-review-then-revise (check) or comments-as-reference plus other-issue check and bilingual reply (comments). Produces clean, tracked, opinion/extra-issue lists, supplementary-experiments, and a Chinese author-check list."
+  default_prompt: "Use $manuscript-and-keti-revision to revise this DOCX manuscript/keti. In check mode (no comments), self-review and revise. In comments mode (with 修改意见), use comments as reference, run other-issue checks, answer point by point in bilingual format, and revise. Produce clean, tracked, and mode-specific deliverables including 未能解决或需要我核对.docx."
+
+policy:
+  allow_implicit_invocation: true

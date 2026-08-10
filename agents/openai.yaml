@@ -1,4 +1,5 @@
 interface:
-  display_name: "MedAI Pro Agent"
-  short_description: "调用 MedAI Pro 网站科研工具 API 和知识库"
-  default_prompt: "Use $medai-pro-agent to query MedAI Pro knowledge bases or retrieve prompt templates, then use your own model for writing."
+  display_name: "Med Science Skill"
+  short_description: "Integrated biomedical research workflows"
+  default_prompt: "Use $med-science-skill to route this biomedical research task to the right bundled module or MedAI Pro API tool. Use your own model for final text generation, and use the MedAI website API for metered drawing."
+

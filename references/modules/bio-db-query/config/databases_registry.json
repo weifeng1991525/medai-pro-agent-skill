@@ -1,0 +1,1472 @@
+{
+  "_meta": {
+    "version": "4.0.0",
+    "description": "Comprehensive bioinformatics database registry for Codex skill v3",
+    "total_databases": 97,
+    "categories": [
+      "gene_protein",
+      "structure",
+      "expression",
+      "interaction",
+      "promoter_regulation",
+      "mirna_ncrna",
+      "ptm",
+      "rna_modification",
+      "methylation",
+      "variant_disease",
+      "pathway",
+      "drug_compound",
+      "tcm",
+      "sirna_primer",
+      "single_cell",
+      "ncrna_interaction",
+      "immune_metabolic"
+    ],
+    "last_updated": "2026-03-24",
+    "new_in_v4": [
+      "orf_peptide (9 DBs)",
+      "protein_advanced (10 DBs)",
+      "ptm_advanced (8 DBs)"
+    ]
+  },
+  "gene_protein": {
+    "ncbi_gene": {
+      "name": "NCBI Gene",
+      "url": "https://www.ncbi.nlm.nih.gov/gene/",
+      "api_base": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "api_type": "REST/Entrez E-utilities",
+      "auth": "api_key (optional, recommended for >3 req/s)",
+      "rate_limit": "3/s without key, 10/s with key",
+      "key_endpoints": {
+        "search": "esearch.fcgi?db=gene&term={query}&retmode=json",
+        "fetch": "efetch.fcgi?db=gene&id={gene_id}&rettype=gene_table&retmode=text",
+        "summary": "esummary.fcgi?db=gene&id={gene_id}&retmode=json"
+      },
+      "best_practice": "Always use api_key; batch IDs with comma-separated list (max 500); use esearch+efetch pipeline",
+      "output_fields": [
+        "GeneID",
+        "Symbol",
+        "Name",
+        "Chromosome",
+        "MapLocation",
+        "Summary",
+        "OtherAliases"
+      ],
+      "species_param": "Homo sapiens[Organism]",
+      "reference": "PMID:33095870"
+    },
+    "uniprot": {
+      "name": "UniProt",
+      "url": "https://www.uniprot.org/",
+      "api_base": "https://rest.uniprot.org/uniprotkb/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "Polite: 1 req/s; burst allowed",
+      "key_endpoints": {
+        "search": "search?query={gene}+AND+organism_id:9606&format=json&fields=accession,gene_names,protein_name,sequence,go,keywords,cc_function,cc_subcellular_location,ft_domain,ft_mod_res",
+        "entry": "{accession}.json",
+        "fasta": "{accession}.fasta"
+      },
+      "best_practice": "Use reviewed=true for Swiss-Prot entries; request specific fields to reduce payload; use stream endpoint for bulk downloads",
+      "output_fields": [
+        "accession",
+        "gene_names",
+        "protein_name",
+        "sequence",
+        "go",
+        "keywords",
+        "cc_function",
+        "cc_subcellular_location",
+        "ft_domain",
+        "ft_mod_res",
+        "xref_pdb",
+        "xref_string"
+      ],
+      "reference": "PMID:36408920"
+    },
+    "ensembl": {
+      "name": "Ensembl",
+      "url": "https://www.ensembl.org/",
+      "api_base": "https://rest.ensembl.org/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "15 req/s",
+      "key_endpoints": {
+        "lookup_symbol": "lookup/symbol/homo_sapiens/{symbol}?expand=1",
+        "xrefs": "xrefs/symbol/homo_sapiens/{symbol}",
+        "sequence_gene": "sequence/id/{ensembl_id}?type=genomic",
+        "sequence_transcript": "sequence/id/{transcript_id}?type=cdna",
+        "regulatory": "regulatory/species/homo_sapiens/id/{regulatory_id}",
+        "vep": "vep/human/hgvs/{hgvs_notation}"
+      },
+      "best_practice": "Use GRCh38 by default; POST /lookup/symbol for batch queries (up to 1000 IDs); always specify content-type: application/json",
+      "reference": "PMID:36318249"
+    },
+    "ncbi_protein": {
+      "name": "NCBI Protein",
+      "api_base": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "key_endpoints": {
+        "search": "esearch.fcgi?db=protein&term={query}&retmode=json",
+        "fetch_fasta": "efetch.fcgi?db=protein&id={id}&rettype=fasta&retmode=text",
+        "fetch_genbank": "efetch.fcgi?db=protein&id={id}&rettype=gb&retmode=text"
+      },
+      "best_practice": "Use RefSeq accessions (NP_) for canonical sequences; batch up to 500 IDs",
+      "reference": "PMID:33095870"
+    }
+  },
+  "structure": {
+    "pdb": {
+      "name": "RCSB PDB",
+      "url": "https://www.rcsb.org/",
+      "api_base": "https://data.rcsb.org/rest/v1/core/",
+      "search_api": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "api_type": "REST + GraphQL",
+      "auth": "none",
+      "rate_limit": "Generous; no strict limit",
+      "key_endpoints": {
+        "entry": "entry/{pdb_id}",
+        "polymer_entity": "polymer_entity/{pdb_id}/{entity_id}",
+        "search_by_gene": "POST to search API with gene_name filter",
+        "download_structure": "https://files.rcsb.org/download/{pdb_id}.pdb"
+      },
+      "best_practice": "Use search API with JSON query for gene-based search; download mmCIF for modern analysis; use assembly files for biological assemblies",
+      "search_template": {
+        "query": {
+          "type": "terminal",
+          "service": "text",
+          "parameters": {
+            "attribute": "rcsb_gene_name.value",
+            "operator": "exact_match",
+            "value": "{gene}"
+          }
+        },
+        "return_type": "entry",
+        "request_options": {
+          "paginate": {
+            "start": 0,
+            "rows": 25
+          }
+        }
+      },
+      "reference": "PMID:33211854"
+    },
+    "alphafold": {
+      "name": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/",
+      "api_base": "https://alphafold.ebi.ac.uk/api/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "Polite use",
+      "key_endpoints": {
+        "prediction": "prediction/{uniprot_accession}",
+        "download_pdb": "https://alphafold.ebi.ac.uk/files/AF-{accession}-F1-model_v4.pdb",
+        "download_cif": "https://alphafold.ebi.ac.uk/files/AF-{accession}-F1-model_v4.cif"
+      },
+      "best_practice": "Use UniProt accession as key; check pLDDT scores for confidence (>70 reliable, >90 high confidence); download PDB for visualization",
+      "reference": "PMID:34265844"
+    }
+  },
+  "expression": {
+    "gtex": {
+      "name": "GTEx",
+      "url": "https://gtexportal.org/",
+      "api_base": "https://gtexportal.org/api/v2/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "Moderate",
+      "key_endpoints": {
+        "gene_expression": "expression/geneExpression?gencodeId={gencode_id}&tissueSiteDetailId={tissue}",
+        "median_tpm": "expression/medianGeneExpression?gencodeId={gencode_id}",
+        "top_expressed": "expression/topExpressedGene?tissueSiteDetailId={tissue}&filterMtGene=true",
+        "tissue_list": "dataset/tissueSiteDetail"
+      },
+      "best_practice": "Use GENCODE ID (ENSG format) not gene symbol; fetch all tissues at once for heatmap; normalize by median TPM",
+      "reference": "PMID:29022597"
+    },
+    "geo": {
+      "name": "NCBI GEO",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/",
+      "api_base": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "api_type": "REST/Entrez",
+      "key_endpoints": {
+        "search": "esearch.fcgi?db=gds&term={gene}[Gene+Name]+AND+Homo+sapiens[Organism]&retmode=json",
+        "summary": "esummary.fcgi?db=gds&id={gds_id}&retmode=json",
+        "geo_query": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={gse_id}&targ=self&form=text&view=quick"
+      },
+      "best_practice": "Use GEOparse library for GSE/GPL/GSM parsing; filter by platform (GPL570=Affymetrix, GPL96=HG-U133A); check sample size before download",
+      "reference": "PMID:33416885"
+    },
+    "tcga": {
+      "name": "TCGA/GDC",
+      "url": "https://portal.gdc.cancer.gov/",
+      "api_base": "https://api.gdc.cancer.gov/",
+      "api_type": "REST",
+      "auth": "token for controlled access",
+      "key_endpoints": {
+        "cases": "cases?filters={json_filter}&fields={fields}&format=json&size=100",
+        "files": "files?filters={json_filter}&fields={fields}&format=json",
+        "data_download": "data/{file_id}",
+        "gene_expression": "https://api.gdc.cancer.gov/v0/graphql"
+      },
+      "best_practice": "Use GDC Data Transfer Tool for bulk downloads; filter by project (TCGA-BRCA etc.) and data_type; use open access data first",
+      "reference": "PMID:26493647"
+    },
+    "cbioportal": {
+      "name": "cBioPortal",
+      "url": "https://www.cbioportal.org/",
+      "api_base": "https://www.cbioportal.org/api/",
+      "api_type": "REST/Swagger",
+      "auth": "none (public)",
+      "key_endpoints": {
+        "cancer_studies": "studies",
+        "gene_panels": "gene-panels",
+        "molecular_profiles": "studies/{study_id}/molecular-profiles",
+        "mutations": "mutations/fetch",
+        "expression": "molecular-data/fetch"
+      },
+      "best_practice": "Use fetchMutationsInMolecularProfileUsingPOST for batch gene queries; combine mutation + CNA + expression for comprehensive analysis",
+      "reference": "PMID:23550210"
+    }
+  },
+  "interaction": {
+    "string": {
+      "name": "STRING",
+      "url": "https://string-db.org/",
+      "api_base": "https://string-db.org/api/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "Polite use; no strict limit",
+      "key_endpoints": {
+        "network": "json/network?identifiers={genes}&species=9606&required_score={score}",
+        "interaction_partners": "json/interaction_partners?identifiers={gene}&species=9606&limit=20",
+        "enrichment": "json/enrichment?identifiers={genes}&species=9606",
+        "ppi_enrichment": "json/ppi_enrichment?identifiers={genes}&species=9606"
+      },
+      "best_practice": "Use score>=400 (medium confidence) for general analysis, >=700 (high) for stringent; separate network channels (experimental, coexpression, etc.); use networkx for visualization",
+      "score_thresholds": {
+        "low": 150,
+        "medium": 400,
+        "high": 700,
+        "highest": 900
+      },
+      "reference": "PMID:33237311"
+    },
+    "biogrid": {
+      "name": "BioGRID",
+      "url": "https://thebiogrid.org/",
+      "api_base": "https://webservice.thebiogrid.org/",
+      "api_type": "REST",
+      "auth": "api_key required (free registration)",
+      "key_endpoints": {
+        "interactions": "interactions/?searchNames=true&geneList={gene}&organism=9606&accesskey={key}&format=json",
+        "gene_search": "genes/?searchNames=true&geneList={gene}&organism=9606&accesskey={key}&format=json"
+      },
+      "best_practice": "Register for free API key; filter by throughput (low-throughput more reliable); use experimentalSystemType filter",
+      "reference": "PMID:33070389"
+    }
+  },
+  "promoter_regulation": {
+    "jaspar": {
+      "name": "JASPAR",
+      "url": "https://jaspar.elixir.no/",
+      "api_base": "https://jaspar.elixir.no/api/v1/",
+      "api_type": "REST",
+      "auth": "none",
+      "key_endpoints": {
+        "matrix_search": "matrix/?name={tf_name}&collection=CORE&species=9606&format=json",
+        "matrix_detail": "matrix/{matrix_id}/",
+        "binding_sites": "matrix/{matrix_id}/sites/?sequence={seq}"
+      },
+      "best_practice": "Use CORE collection for vertebrates; filter by tax_group=vertebrates; use JASPAR2024 for latest motifs; scan promoter -2000 to +200 bp relative to TSS",
+      "pwm_scan_tool": "FIMO (MEME Suite) or Biopython motifs module for local scanning",
+      "reference": "PMID:36382424"
+    },
+    "epd": {
+      "name": "EPD (Eukaryotic Promoter Database)",
+      "url": "https://epd.expasy.org/",
+      "api_base": "https://epd.expasy.org/epd/",
+      "api_type": "REST/FTP",
+      "key_endpoints": {
+        "search": "https://epd.expasy.org/cgi-bin/get_doc?db=hg38&format=genome&entry={gene}",
+        "fasta_download": "https://epd.expasy.org/ftp/epdnew/H_sapiens/current/Hs_EPDnew.fa.gz"
+      },
+      "best_practice": "Download full promoter FASTA for local analysis; use -500 to +100 bp window for core promoter; combine with JASPAR for TF binding prediction",
+      "reference": "PMID:36350111"
+    },
+    "encode": {
+      "name": "ENCODE",
+      "url": "https://www.encodeproject.org/",
+      "api_base": "https://www.encodeproject.org/",
+      "api_type": "REST",
+      "auth": "none (public data)",
+      "key_endpoints": {
+        "search": "search/?type=Experiment&assay_title=ChIP-seq&target.label={tf}&organism.scientific_name=Homo+sapiens&format=json",
+        "file_download": "files/{file_accession}/@@download/{filename}",
+        "chip_peaks": "search/?type=File&output_type=optimal+IDR+thresholded+peaks&file_format=bed&format=json"
+      },
+      "best_practice": "Filter by biosample_type for cell-type specific data; use IDR-thresholded peaks for high-confidence binding sites; intersect with gene promoters using pybedtools",
+      "reference": "PMID:36055201"
+    },
+    "ucsc": {
+      "name": "UCSC Genome Browser",
+      "url": "https://genome.ucsc.edu/",
+      "api_base": "https://api.genome.ucsc.edu/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "sequence": "getData/sequence?genome=hg38&chrom={chrom}&start={start}&end={end}",
+        "track_data": "getData/track?genome=hg38&track={track}&chrom={chrom}&start={start}&end={end}",
+        "hub_list": "list/publicHubs"
+      },
+      "best_practice": "Use hg38 (GRCh38) for human; fetch promoter sequence via coordinates; use CpG island track for methylation context",
+      "reference": "PMID:36420891"
+    }
+  },
+  "mirna_ncrna": {
+    "mirdb": {
+      "name": "miRDB",
+      "url": "https://mirdb.org/",
+      "api_base": "https://mirdb.org/cgi-bin/",
+      "api_type": "Web scraping / download",
+      "key_endpoints": {
+        "search": "search.cgi?searchType=miRNA&species=Human&searchBox={mirna_id}&submit=Go",
+        "bulk_download": "https://mirdb.org/download/miRDB_v6.0_prediction_result.txt.gz"
+      },
+      "best_practice": "Download full prediction file locally for batch analysis; filter by Target Score >= 80 (high confidence); cross-validate with miRTarBase experimental data",
+      "score_threshold": 80,
+      "reference": "PMID:31504780"
+    },
+    "mirtarbase": {
+      "name": "miRTarBase",
+      "url": "https://mirtarbase.cuhk.edu.cn/",
+      "api_base": "https://mirtarbase.cuhk.edu.cn/~miRTarBase/miRTarBase_2022/php/",
+      "key_endpoints": {
+        "search_mirna": "search_miRNA.php?opt=mirna_id&kw={mirna_id}&species=hsa",
+        "download": "https://mirtarbase.cuhk.edu.cn/~miRTarBase/miRTarBase_2022/cache/download/miRTarBase_MTI.xlsx"
+      },
+      "best_practice": "Prioritize Strong evidence (CLIP-seq, Luciferase reporter, Western blot); download full MTI file for local analysis; use as validation set for miRDB predictions",
+      "evidence_levels": [
+        "Strong",
+        "Weak"
+      ],
+      "reference": "PMID:34850920"
+    },
+    "targetscan": {
+      "name": "TargetScan",
+      "url": "https://www.targetscan.org/",
+      "api_base": "https://www.targetscan.org/cgi-bin/",
+      "key_endpoints": {
+        "search": "targetscan/vert_80/targetscan.cgi?species=Human&gid={gene_symbol}&mir_sc=&mir_c=&mir_nc=&mir_vnc=",
+        "download": "https://www.targetscan.org/vert_80/vert_80_data_download/Predicted_Targets_Info.default_predictions.txt.zip"
+      },
+      "best_practice": "Use cumulative weighted context++ score < -0.3 for high confidence; focus on conserved sites; combine with miRDB for consensus predictions",
+      "reference": "PMID:30262849"
+    },
+    "mirbase": {
+      "name": "miRBase",
+      "url": "https://www.mirbase.org/",
+      "api_base": "https://www.mirbase.org/cgi-bin/",
+      "key_endpoints": {
+        "search": "query.pl?terms={mirna_id}",
+        "ftp_mature": "https://www.mirbase.org/ftp/CURRENT/mature.fa.gz",
+        "ftp_hairpin": "https://www.mirbase.org/ftp/CURRENT/hairpin.fa.gz"
+      },
+      "best_practice": "Use miRBase v22 (latest stable); download mature.fa for sequence analysis; use hsa- prefix for human miRNAs",
+      "reference": "PMID:31504780"
+    }
+  },
+  "ptm": {
+    "phosphositeplus": {
+      "name": "PhosphoSitePlus",
+      "url": "https://www.phosphosite.org/",
+      "api_base": "https://www.phosphosite.org/",
+      "api_type": "Download (bulk) / Web",
+      "key_endpoints": {
+        "download_phospho": "https://www.phosphosite.org/downloads/Phosphorylation_site_dataset.gz",
+        "download_all_ptm": "https://www.phosphosite.org/downloads/Regulatory_sites.gz",
+        "download_ubiquitin": "https://www.phosphosite.org/downloads/Ubiquitination_site_dataset.gz",
+        "download_acetyl": "https://www.phosphosite.org/downloads/Acetylation_site_dataset.gz"
+      },
+      "best_practice": "Download all PTM datasets locally; filter by organism=human; use CST_Curation_Set for high-confidence sites; cross-reference with UniProt ft_mod_res",
+      "ptm_types": [
+        "Phosphorylation",
+        "Ubiquitination",
+        "Acetylation",
+        "Methylation",
+        "Sumoylation",
+        "O-GalNAc",
+        "O-GlcNAc"
+      ],
+      "reference": "PMID:34788835"
+    },
+    "dbptm": {
+      "name": "dbPTM",
+      "url": "https://dbptm.mbc.nctu.edu.tw/",
+      "api_base": "https://dbptm.mbc.nctu.edu.tw/api/",
+      "key_endpoints": {
+        "search": "search?protein={uniprot_id}&format=json",
+        "download": "https://dbptm.mbc.nctu.edu.tw/download/experiment/Homo_sapiens.tgz"
+      },
+      "best_practice": "Use UniProt accession for query; download experimental dataset for local analysis; filter by experimental evidence",
+      "reference": "PMID:30418626"
+    },
+    "gps": {
+      "name": "GPS (Group-based Prediction System)",
+      "url": "https://gps.biocuckoo.cn/",
+      "api_type": "Local tool / Web",
+      "description": "Kinase-specific phosphorylation site prediction",
+      "best_practice": "Use GPS 5.0 for kinase-substrate prediction; threshold: High (FPR<2%), Medium (FPR<6%), Low (FPR<10%); combine with PhosphoSitePlus experimental data",
+      "reference": "PMID:31074494"
+    }
+  },
+  "rna_modification": {
+    "rmbase": {
+      "name": "RMBase",
+      "url": "https://rmbase.sysu.edu.cn/",
+      "api_base": "https://rmbase.sysu.edu.cn/rmbase3/",
+      "key_endpoints": {
+        "search": "index.php?searchType=gene&species=Homo_sapiens&geneName={gene}",
+        "download": "https://rmbase.sysu.edu.cn/rmbase3/download.php"
+      },
+      "best_practice": "Download species-specific modification files; filter by modification type (m6A, m5C, m1A, Ψ, A-to-I); use high-confidence sites from multiple experiments",
+      "modification_types": [
+        "m6A",
+        "m5C",
+        "m1A",
+        "Pseudouridine",
+        "A-to-I",
+        "m7G",
+        "ac4C"
+      ],
+      "reference": "PMID:34893873"
+    },
+    "m6a_atlas": {
+      "name": "m6A-Atlas",
+      "url": "https://m6a-atlas.sysu.edu.cn/",
+      "api_base": "https://m6a-atlas.sysu.edu.cn/",
+      "key_endpoints": {
+        "search": "search?gene={gene}&species=human",
+        "download": "download"
+      },
+      "best_practice": "Use m6A-Atlas v2 for comprehensive m6A sites; filter by stoichiometry > 0.1; cross-validate with SRAMP prediction tool",
+      "reference": "PMID:36318249"
+    },
+    "modomics": {
+      "name": "MODOMICS",
+      "url": "https://modomics.genesilico.pl/",
+      "api_base": "https://modomics.genesilico.pl/api/",
+      "key_endpoints": {
+        "modifications": "modifications/",
+        "sequences": "sequences/?organism=9606"
+      },
+      "best_practice": "Use for tRNA/rRNA modification reference; download modification sequences for structural analysis",
+      "reference": "PMID:34893873"
+    }
+  },
+  "methylation": {
+    "methbank": {
+      "name": "MethBank",
+      "url": "https://bigd.big.ac.cn/methbank/",
+      "api_base": "https://bigd.big.ac.cn/methbank/api/",
+      "key_endpoints": {
+        "search": "search?gene={gene}&species=human",
+        "download": "download?type=WGBS&species=human"
+      },
+      "best_practice": "Filter by tissue type; use WGBS data for single-base resolution; compare normal vs disease methylation levels",
+      "reference": "PMID:34850920"
+    },
+    "encode_methylation": {
+      "name": "ENCODE WGBS/RRBS",
+      "url": "https://www.encodeproject.org/",
+      "api_base": "https://www.encodeproject.org/",
+      "key_endpoints": {
+        "wgbs_search": "search/?type=Experiment&assay_title=WGBS&organism.scientific_name=Homo+sapiens&format=json",
+        "rrbs_search": "search/?type=Experiment&assay_title=RRBS&organism.scientific_name=Homo+sapiens&format=json"
+      },
+      "best_practice": "Use bigBed/bedGraph files for methylation levels; filter by biosample for tissue-specific analysis; use pyBigWig for data extraction",
+      "reference": "PMID:36055201"
+    },
+    "ucsc_cpg": {
+      "name": "UCSC CpG Islands",
+      "description": "CpG island annotation from UCSC Genome Browser",
+      "api_base": "https://api.genome.ucsc.edu/",
+      "key_endpoints": {
+        "cpg_islands": "getData/track?genome=hg38&track=cpgIslandExt&chrom={chrom}&start={start}&end={end}"
+      },
+      "best_practice": "Overlap gene promoters with CpG islands; CpG island promoters are often regulated by methylation; use -2000 to +500 bp window around TSS"
+    }
+  },
+  "variant_disease": {
+    "dbsnp": {
+      "name": "dbSNP",
+      "url": "https://www.ncbi.nlm.nih.gov/snp/",
+      "api_base": "https://api.ncbi.nlm.nih.gov/variation/v0/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "refsnp": "refsnp/{rs_id}",
+        "gene_variants": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=snp&term={gene}[Gene+Name]+AND+9606[Taxonomy+ID]&retmode=json"
+      },
+      "best_practice": "Use rs IDs for specific variants; filter by clinical_significance for disease-relevant SNPs; cross-reference with ClinVar",
+      "reference": "PMID:30395293"
+    },
+    "clinvar": {
+      "name": "ClinVar",
+      "url": "https://www.ncbi.nlm.nih.gov/clinvar/",
+      "api_base": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "key_endpoints": {
+        "search": "esearch.fcgi?db=clinvar&term={gene}[gene]+AND+pathogenic[clinical_significance]&retmode=json",
+        "summary": "esummary.fcgi?db=clinvar&id={id}&retmode=json",
+        "vcf_download": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz"
+      },
+      "best_practice": "Filter by review_status (practice_guideline, reviewed_by_expert_panel for highest confidence); use clinical_significance: Pathogenic/Likely_pathogenic",
+      "reference": "PMID:30371827"
+    },
+    "gnomad": {
+      "name": "gnomAD",
+      "url": "https://gnomad.broadinstitute.org/",
+      "api_base": "https://gnomad.broadinstitute.org/api",
+      "api_type": "GraphQL",
+      "key_endpoints": {
+        "gene_variants": "POST with GraphQL query for gene variants",
+        "variant_detail": "POST with GraphQL query for specific variant"
+      },
+      "graphql_template": "{ gene(gene_symbol: \"{gene}\", reference_genome: GRCh38) { variants(dataset: gnomad_r4) { variant_id consequence lof af { af } } } }",
+      "best_practice": "Use gnomAD v4 (latest); filter by consequence (stop_gained, frameshift for LoF); use AF < 0.001 for rare variants; check pLI score for gene constraint",
+      "reference": "PMID:32461654"
+    },
+    "gwas_catalog": {
+      "name": "GWAS Catalog",
+      "url": "https://www.ebi.ac.uk/gwas/",
+      "api_base": "https://www.ebi.ac.uk/gwas/rest/api/",
+      "api_type": "REST/HAL",
+      "key_endpoints": {
+        "associations_by_gene": "associations/search/findByGene?geneName={gene}&size=100",
+        "studies_by_trait": "studies/search/findByEfoTrait?efoTrait={trait}&size=50",
+        "variants_by_gene": "singleNucleotidePolymorphisms/search/findByGene?geneName={gene}"
+      },
+      "best_practice": "Filter by p-value < 5e-8 (genome-wide significance); check sample size; use EFO ontology for trait standardization",
+      "reference": "PMID:36350656"
+    },
+    "disgenet": {
+      "name": "DisGeNET",
+      "url": "https://www.disgenet.org/",
+      "api_base": "https://www.disgenet.org/api/",
+      "api_type": "REST",
+      "auth": "api_key required (free registration)",
+      "key_endpoints": {
+        "gene_diseases": "gda/gene/{gene_id}?source=ALL&format=json",
+        "disease_genes": "gda/disease/{disease_id}?source=ALL&format=json",
+        "gene_search": "gene/search/{gene_symbol}?format=json"
+      },
+      "best_practice": "Register for API key; use GDA score > 0.3 for high confidence; filter by source (CURATED for experimental evidence); use EI (Evidence Index) for reliability",
+      "reference": "PMID:31680165"
+    },
+    "opentargets": {
+      "name": "Open Targets",
+      "url": "https://www.opentargets.org/",
+      "api_base": "https://api.platform.opentargets.org/api/v4/graphql",
+      "api_type": "GraphQL",
+      "key_endpoints": {
+        "target_diseases": "POST GraphQL: target(ensemblId) { associatedDiseases { rows { disease { name } score } } }",
+        "drug_targets": "POST GraphQL: target(ensemblId) { knownDrugs { rows { drug { name } phase } } }"
+      },
+      "best_practice": "Use overall association score > 0.2; combine genetic, expression, and literature evidence; use tractability data for drug target assessment",
+      "reference": "PMID:36399499"
+    }
+  },
+  "pathway": {
+    "kegg": {
+      "name": "KEGG",
+      "url": "https://www.kegg.jp/",
+      "api_base": "https://rest.kegg.jp/",
+      "api_type": "REST",
+      "auth": "none (free for academic)",
+      "key_endpoints": {
+        "find_gene": "find/hsa/{gene_symbol}",
+        "get_pathways": "link/pathway/hsa:{gene_id}",
+        "pathway_genes": "link/hsa/pathway:{pathway_id}",
+        "get_pathway_image": "https://www.kegg.jp/kegg-bin/show_pathway?{pathway_id}",
+        "compound_info": "get/cpd:{compound_id}"
+      },
+      "best_practice": "Use KEGG Mapper for pathway visualization; combine with clusterProfiler for enrichment; use hsa: prefix for human genes",
+      "reference": "PMID:36300620"
+    },
+    "reactome": {
+      "name": "Reactome",
+      "url": "https://reactome.org/",
+      "api_base": "https://reactome.org/ContentService/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "pathways_for_entity": "data/pathways/low/entity/{uniprot_id}?species=9606",
+        "pathway_participants": "data/participants/{pathway_id}",
+        "enrichment": "analysis/identifier/{gene_list}?species=9606&pageSize=20&page=1",
+        "pathway_image": "exporter/diagram/{pathway_id}.png?quality=7"
+      },
+      "best_practice": "Use stable IDs (R-HSA-) for pathways; filter by species=9606; use analysis service for batch enrichment; download pathway diagrams for figures",
+      "reference": "PMID:34788843"
+    },
+    "go": {
+      "name": "Gene Ontology",
+      "url": "https://geneontology.org/",
+      "api_base": "https://api.geneontology.org/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "gene_annotations": "bioentity/gene/UniProtKB:{uniprot_id}/function",
+        "term_info": "ontology/term/{go_id}",
+        "enrichment": "POST to https://biit.cs.ut.ee/gprofiler/api/gost/profile/"
+      },
+      "best_practice": "Use g:Profiler API for enrichment analysis; separate BP/MF/CC; filter by evidence code (EXP, IDA, IPI for experimental); use FDR < 0.05",
+      "reference": "PMID:33290552"
+    }
+  },
+  "drug_compound": {
+    "chembl": {
+      "name": "ChEMBL",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "api_base": "https://www.ebi.ac.uk/chembl/api/data/",
+      "api_type": "REST",
+      "auth": "none",
+      "key_endpoints": {
+        "target_search": "target/search?q={gene}&format=json",
+        "activities_by_target": "activity?target_chembl_id={target_id}&pchembl_value__gte=6&format=json&limit=100",
+        "compound_info": "molecule/{chembl_id}?format=json",
+        "drug_indications": "drug_indication?molecule_chembl_id={chembl_id}&format=json"
+      },
+      "best_practice": "Filter by pChEMBL >= 6 (IC50 <= 1μM); use standard_type=IC50/Ki/Kd; filter by assay_type=B (binding) or F (functional); check data_validity_comment",
+      "reference": "PMID:35146478"
+    },
+    "pubchem": {
+      "name": "PubChem",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/",
+      "api_base": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/",
+      "api_type": "REST (PUG)",
+      "auth": "none",
+      "key_endpoints": {
+        "compound_by_name": "compound/name/{name}/JSON",
+        "compound_by_cid": "compound/cid/{cid}/JSON",
+        "compound_3d": "compound/cid/{cid}/record/SDF?record_type=3d",
+        "bioassay": "assay/aid/{aid}/JSON",
+        "similar_compounds": "compound/fastsimilarity_2d/cid/{cid}/cids/JSON?Threshold=90"
+      },
+      "best_practice": "Use CID as primary identifier; download 3D SDF for docking; use PUG-REST for batch queries; check IsomericSMILES for stereochemistry",
+      "reference": "PMID:36305073"
+    },
+    "drugbank": {
+      "name": "DrugBank",
+      "url": "https://go.drugbank.com/",
+      "api_base": "https://go.drugbank.com/releases/latest/downloads/",
+      "api_type": "Download (XML/CSV)",
+      "auth": "free academic registration",
+      "key_endpoints": {
+        "full_database": "all-full-database",
+        "drug_targets": "target-all-polypeptide-ids"
+      },
+      "best_practice": "Download full XML database for local parsing; use approved drugs filter; cross-reference with ChEMBL for activity data",
+      "reference": "PMID:34752579"
+    },
+    "bindingdb": {
+      "name": "BindingDB",
+      "url": "https://www.bindingdb.org/",
+      "api_base": "https://www.bindingdb.org/axis2/services/BDBService/",
+      "key_endpoints": {
+        "by_gene": "getLigandsByUniProt?uniprot={uniprot_id}&response=json",
+        "by_target": "getTargetByName?targetName={gene}&response=json"
+      },
+      "best_practice": "Filter by Ki/Kd/IC50 < 1000 nM for potent binders; use for drug repurposing; cross-validate with ChEMBL",
+      "reference": "PMID:31609796"
+    }
+  },
+  "tcm": {
+    "tcmsp": {
+      "name": "TCMSP",
+      "url": "https://old.tcmsp-e.com/",
+      "api_base": "https://old.tcmsp-e.com/tcmsp.php",
+      "api_type": "Web/Download",
+      "key_endpoints": {
+        "herb_search": "?qr={herb_name}&qsr=herb_name",
+        "ingredient_targets": "?qr={ingredient}&qsr=mol_name"
+      },
+      "best_practice": "Filter by OB (Oral Bioavailability) >= 30% AND DL (Drug-likeness) >= 0.18; use for network pharmacology; cross-validate targets with STRING/UniProt",
+      "admet_filters": {
+        "OB_threshold": 30,
+        "DL_threshold": 0.18
+      },
+      "reference": "PMID:25878128"
+    },
+    "herb": {
+      "name": "HERB",
+      "url": "https://herb.ac.cn/",
+      "api_base": "https://herb.ac.cn/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "herb_search": "herb/search?keyword={herb_name}",
+        "ingredient_info": "ingredient/{ingredient_id}",
+        "target_prediction": "target/prediction?smiles={smiles}"
+      },
+      "best_practice": "Use HERB for comprehensive TCM-ingredient-target-disease network; combine with TCMSP for ADMET filtering; use network pharmacology workflow",
+      "reference": "PMID:34986597"
+    },
+    "batman_tcm": {
+      "name": "BATMAN-TCM",
+      "url": "http://bionet.ncpsb.org.cn/batman-tcm/",
+      "api_type": "Web",
+      "best_practice": "Use for target prediction of TCM ingredients; score > 20 for high confidence; combine with GO/KEGG enrichment for mechanism analysis",
+      "reference": "PMID:28521232"
+    },
+    "symmap": {
+      "name": "SymMap",
+      "url": "https://www.symmap.org/",
+      "api_base": "https://www.symmap.org/api/",
+      "key_endpoints": {
+        "herb_symptoms": "herb?name={herb_name}",
+        "symptom_targets": "symptom?name={symptom}"
+      },
+      "best_practice": "Use for TCM symptom-herb-target mapping; integrate with disease phenotype data; useful for syndrome-based analysis",
+      "reference": "PMID:31504780"
+    }
+  },
+  "sirna_primer": {
+    "sirna_design": {
+      "name": "siRNA Design (Local Algorithm)",
+      "description": "Local implementation of Tuschl/Reynolds/Ui-Tei rules for siRNA design",
+      "algorithms": {
+        "reynolds": "Reynolds et al. 2004 - 8 criteria scoring",
+        "ui_tei": "Ui-Tei et al. 2004 - 4 essential rules",
+        "tuschl": "Tuschl rules - 19-21 nt duplex, 2-nt 3' overhang",
+        "thermodynamic": "Asymmetry rule: 5' end of antisense should be less stable"
+      },
+      "best_practice": "Design 3-5 siRNA candidates per gene; avoid seed region matches to off-targets; check GC content 30-52%; avoid AAAA/TTTT runs; validate with BLAST",
+      "tools": [
+        "siDirect2 (web)",
+        "RNAi Designer (Thermo)",
+        "Local Python implementation"
+      ],
+      "reference": "PMID:15105377"
+    },
+    "primer3": {
+      "name": "Primer3",
+      "url": "https://primer3.ut.ee/",
+      "api_type": "Local tool (primer3-py Python wrapper)",
+      "installation": "pip install primer3-py",
+      "best_practice": "Tm 58-62°C; GC 40-60%; amplicon 100-300 bp for RT-PCR; avoid 3' end complementarity; check with NCBI Primer-BLAST for specificity",
+      "key_parameters": {
+        "PRIMER_OPT_TM": 60,
+        "PRIMER_MIN_TM": 57,
+        "PRIMER_MAX_TM": 63,
+        "PRIMER_OPT_GC_PERCENT": 50,
+        "PRIMER_MIN_GC": 40,
+        "PRIMER_MAX_GC": 60,
+        "PRIMER_PRODUCT_SIZE_RANGE": [
+          [
+            100,
+            300
+          ]
+        ],
+        "PRIMER_NUM_RETURN": 5
+      },
+      "reference": "PMID:22730293"
+    },
+    "ncbi_primer_blast": {
+      "name": "NCBI Primer-BLAST",
+      "url": "https://www.ncbi.nlm.nih.gov/tools/primer-blast/",
+      "api_base": "https://www.ncbi.nlm.nih.gov/tools/primer-blast/primertool.cgi",
+      "best_practice": "Always validate Primer3 designs with Primer-BLAST for specificity; check for off-target amplification; use RefSeq mRNA as template",
+      "reference": "PMID:22730293"
+    }
+  },
+  "single_cell": {
+    "cellxgene": {
+      "name": "CellxGene Census",
+      "url": "https://cellxgene.cziscience.com/",
+      "api_base": "https://api.cellxgene.cziscience.com/",
+      "api_type": "REST + cellxgene-census Python package",
+      "key_endpoints": {
+        "collections": "dp/v1/collections/",
+        "datasets": "dp/v1/datasets/",
+        "census_access": "cellxgene_census.open_soma()"
+      },
+      "best_practice": "Use cellxgene-census Python package for programmatic access; filter by tissue/cell_type/disease; use tiledbsoma for efficient slicing",
+      "reference": "PMID:37352999"
+    },
+    "cellmarker": {
+      "name": "CellMarker 2.0",
+      "url": "http://bio-bigdata.hrbmu.edu.cn/CellMarker/",
+      "api_base": "http://bio-bigdata.hrbmu.edu.cn/CellMarker/CellMarker_download_files/",
+      "key_endpoints": {
+        "download_human": "Cell_marker_Human.xlsx",
+        "download_mouse": "Cell_marker_Mouse.xlsx"
+      },
+      "best_practice": "Download full marker database; filter by tissue_type and cancer_type; use for cell type annotation in scRNA-seq; cross-validate with HPA",
+      "reference": "PMID:36300619"
+    }
+  },
+  "molecular_docking": {
+    "pubchem_3d": {
+      "name": "PubChem 3D Structures",
+      "description": "3D conformer download for molecular docking",
+      "api_base": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/",
+      "key_endpoints": {
+        "3d_sdf": "compound/cid/{cid}/record/SDF?record_type=3d&response_type=save",
+        "conformer": "compound/cid/{cid}/conformers/JSON"
+      },
+      "best_practice": "Use 3D conformer for docking; convert SDF to PDBQT with OpenBabel; use AutoDock Vina for docking; define binding pocket from PDB structure or fpocket"
+    },
+    "autodock_vina": {
+      "name": "AutoDock Vina",
+      "description": "Molecular docking via HPC or local",
+      "best_practice": "Prepare receptor: remove water, add hydrogens, assign charges (ADT or prepare_receptor4.py); prepare ligand: minimize energy, convert to PDBQT; define grid box around binding site; exhaustiveness=8 for standard, 32 for thorough; score < -7 kcal/mol indicates good binding",
+      "scoring": {
+        "excellent": "< -9 kcal/mol",
+        "good": "-7 to -9 kcal/mol",
+        "moderate": "-5 to -7 kcal/mol"
+      },
+      "reference": "PMID:19499576"
+    },
+    "swisstargetprediction": {
+      "name": "SwissTargetPrediction",
+      "url": "https://www.swisstargetprediction.ch/",
+      "api_base": "https://www.swisstargetprediction.ch/",
+      "best_practice": "Use SMILES input; filter by probability > 0.1; use for target fishing of unknown compounds; cross-validate with ChEMBL",
+      "reference": "PMID:31106366"
+    }
+  },
+  "ncrna_interaction": {
+    "encori": {
+      "name": "ENCORI/StarBase v3",
+      "url": "https://starbase.sysu.edu.cn/",
+      "api_base": "https://starbase.sysu.edu.cn/api/",
+      "api_type": "REST",
+      "auth": "none",
+      "rate_limit": "Polite use",
+      "key_endpoints": {
+        "mirna_target": "miRNA-target/?assembly=hg19&geneType=mRNA&miRNA=all&target={gene}&clipExpNum=1&degraExpNum=0&pancancerNum=2&programNum=2&program=PITA,miRanda&target_type=mRNA&cellType=all",
+        "cerna": "ceRNA/?assembly=hg19&geneType=mRNA&gene={gene}&interNum=1&pValue=0.05&miRNAnum=1&cancerType=all",
+        "rbp_binding": "RBP/?assembly=hg19&geneType=mRNA&rbpName=all&gene={gene}&clipExpNum=3"
+      },
+      "best_practice": "Use hg19 assembly (ENCORI default); filter ceRNA by pValue<0.05 and interNum>=1; filter RBP by clipExpNum>=3 for high confidence; cross-validate miRNA targets with miRTarBase",
+      "reference": "PMID:24297251"
+    },
+    "circbase": {
+      "name": "circBase",
+      "url": "http://www.circbase.org/",
+      "api_base": "http://www.circbase.org/cgi-bin/",
+      "api_type": "Web/Download",
+      "key_endpoints": {
+        "search": "search.cgi?search={gene}&submit=search",
+        "download_human": "http://www.circbase.org/download/hsa_hg19_circRNA.bed"
+      },
+      "best_practice": "Download full BED file for local analysis; filter by host gene symbol; use circRNA IDs (hsa_circ_XXXXXXX) for cross-database queries",
+      "reference": "PMID:24297251"
+    },
+    "circfunbase": {
+      "name": "CircFunBase",
+      "url": "https://bis.zju.edu.cn/CircFunBase/",
+      "api_base": "https://bis.zju.edu.cn/CircFunBase/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "search": "search?gene={gene}&species=Homo+sapiens",
+        "detail": "detail?id={circfunbase_id}"
+      },
+      "best_practice": "Filter by species=Homo sapiens; use for functional annotation of circRNAs; combine with circBase IDs for comprehensive analysis",
+      "reference": "PMID:31504780"
+    },
+    "circrnadisease": {
+      "name": "circRNADisease v2",
+      "url": "http://cgga.org.cn:9091/circRNADisease/",
+      "api_base": "http://cgga.org.cn:9091/circRNADisease/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "search_gene": "search?gene={gene}",
+        "search_disease": "search?disease={disease}"
+      },
+      "best_practice": "Search by host gene symbol; filter by experimental evidence; combine with LncRNADisease for comprehensive ncRNA-disease landscape",
+      "reference": "PMID:30395293"
+    },
+    "lncrnadisease": {
+      "name": "LncRNADisease v3",
+      "url": "https://www.rnanut.net/lncrnadisease/",
+      "api_base": "https://www.rnanut.net/lncrnadisease/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "search": "search?gene={gene}&species=Human",
+        "download": "https://www.rnanut.net/lncrnadisease/download"
+      },
+      "best_practice": "Filter by species=Human; use experimentally validated associations; download full dataset for local analysis; combine with Lnc2Cancer for cancer-specific data",
+      "reference": "PMID:34986597"
+    },
+    "lnc2cancer": {
+      "name": "Lnc2Cancer 3.0",
+      "url": "https://www.lnc2cancer.com/",
+      "api_base": "https://www.lnc2cancer.com/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "search_gene": "search?lncrna={gene}",
+        "search_cancer": "search?cancer={cancer_type}"
+      },
+      "best_practice": "Use for cancer-specific lncRNA associations; filter by experimental evidence type; combine with LncRNADisease for non-cancer diseases",
+      "reference": "PMID:31504780"
+    },
+    "postar3": {
+      "name": "POSTAR3",
+      "url": "http://postar.ncrnalab.org/",
+      "api_base": "http://postar.ncrnalab.org/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "rbp_sites": "rbp?gene={gene}&species=human",
+        "clip_data": "clip?gene={gene}&species=human"
+      },
+      "best_practice": "Filter by species=human; use CLIP-seq validated sites; combine with ENCORI for comprehensive RBP binding landscape; filter by RBP functional category",
+      "reference": "PMID:34986597"
+    },
+    "rnadisease": {
+      "name": "RNADisease v4",
+      "url": "http://www.rnadisease.org/",
+      "api_base": "http://www.rnadisease.org/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "search": "search?gene={gene}&rna_type=all",
+        "by_type": "search?gene={gene}&rna_type={rna_type}"
+      },
+      "rna_types": [
+        "miRNA",
+        "lncRNA",
+        "circRNA",
+        "piRNA",
+        "snoRNA",
+        "snRNA",
+        "tRNA",
+        "rRNA",
+        "siRNA",
+        "eRNA",
+        "YRNA",
+        "vtRNA",
+        "scaRNA",
+        "7SL",
+        "7SK",
+        "RNaseP",
+        "RNaseMRP",
+        "SRP"
+      ],
+      "best_practice": "Query all 18 RNA types for comprehensive ncRNA-disease landscape; filter by evidence score; use for multi-class ncRNA analysis",
+      "reference": "PMID:36350656"
+    }
+  },
+  "immune_metabolic": {
+    "timer2": {
+      "name": "TIMER2.0",
+      "url": "http://timer.cistrome.org/",
+      "api_base": "http://timer.cistrome.org/",
+      "api_type": "REST",
+      "auth": "none",
+      "key_endpoints": {
+        "gene_immune": "infiltration_estimation?gene={gene}&cancer_type=all&method=TIMER",
+        "correlation": "gene_correlation?gene={gene}&cancer_type={cancer}&immune_cell={cell_type}"
+      },
+      "immune_cells": [
+        "B_cell",
+        "CD4_Tcell",
+        "CD8_Tcell",
+        "Neutrophil",
+        "Macrophage",
+        "DC"
+      ],
+      "cancer_types_count": 33,
+      "best_practice": "Use TIMER method for immune cell estimation; filter by p-value < 0.05 for significant correlations; use all 33 TCGA cancer types for pan-cancer analysis; normalize by tumor purity",
+      "reference": "PMID:32442275"
+    },
+    "tisidb": {
+      "name": "TISIDB",
+      "url": "http://cis.hku.hk/TISIDB/",
+      "api_base": "http://cis.hku.hk/TISIDB/api/",
+      "api_type": "REST",
+      "key_endpoints": {
+        "gene_immune": "gene?symbol={gene}",
+        "lymphocyte": "lymphocyte?gene={gene}&cancer={cancer}"
+      },
+      "best_practice": "Use for lymphocyte-specific immune analysis; combine with TIMER2.0 for comprehensive immune infiltration; filter by Spearman correlation p < 0.05",
+      "reference": "PMID:31504780"
+    },
+    "immport": {
+      "name": "ImmPort",
+      "url": "https://www.immport.org/",
+      "api_base": "https://immport.org/shared/data/query/",
+      "api_type": "REST",
+      "auth": "free registration",
+      "key_endpoints": {
+        "gene_list": "https://www.immport.org/shared/genelists",
+        "gene_search": "gene?symbol={gene}"
+      },
+      "best_practice": "Use for immune gene annotation; check if gene is in immune gene lists; download full gene list for local analysis; use for immune pathway context",
+      "reference": "PMID:30395293"
+    },
+    "hmdb": {
+      "name": "HMDB v5",
+      "url": "https://hmdb.ca/",
+      "api_base": "https://hmdb.ca/",
+      "api_type": "REST/XML",
+      "auth": "none",
+      "key_endpoints": {
+        "metabolite_search": "metabolites/search?query={gene}&search_field=protein_associations",
+        "metabolite_detail": "metabolites/{hmdb_id}.xml",
+        "download": "https://hmdb.ca/system/downloads/current/hmdb_metabolites.zip"
+      },
+      "best_practice": "Search by gene/protein name for associated metabolites; download full XML for local analysis; filter by biofluid location; use HMDB IDs for cross-database queries",
+      "reference": "PMID:34986597"
+    },
+    "pharmgkb": {
+      "name": "PharmGKB",
+      "url": "https://www.pharmgkb.org/",
+      "api_base": "https://api.pharmgkb.org/v1/",
+      "api_type": "REST",
+      "auth": "none",
+      "key_endpoints": {
+        "gene": "data/gene?symbol={gene}&view=max",
+        "drug_labels": "data/drugLabel?relatedGenes.symbol={gene}&view=base",
+        "clinical_annotations": "data/clinicalAnnotation?gene.symbol={gene}&view=base",
+        "pathways": "data/pathway?relatedGenes.symbol={gene}&view=base"
+      },
+      "best_practice": "Use for pharmacogenomics context; filter drug labels by level (1A, 1B for highest evidence); combine with TTD for target status; use clinical annotations for variant-drug relationships",
+      "reference": "PMID:34216021"
+    },
+    "ttd": {
+      "name": "TTD (Therapeutic Target Database)",
+      "url": "https://db.idrblab.net/ttd/",
+      "api_base": "https://db.idrblab.net/ttd/api/",
+      "api_type": "REST/Download",
+      "key_endpoints": {
+        "target_search": "target/search?name={gene}",
+        "drug_target": "drug/target/{ttd_id}",
+        "download_targets": "https://db.idrblab.net/ttd/sites/default/files/ttd_database/P1-01-TTD_target_download.txt"
+      },
+      "target_status": [
+        "Successful target",
+        "Clinical trial target",
+        "Patented",
+        "Literature-reported"
+      ],
+      "best_practice": "Download full target file for local analysis; filter by target_status for druggability assessment; combine with ChEMBL for activity data; use for target tractability analysis",
+      "reference": "PMID:34986597"
+    },
+    "drugbank_open": {
+      "name": "DrugBank (Open Data)",
+      "url": "https://go.drugbank.com/",
+      "api_base": "https://go.drugbank.com/releases/latest/downloads/",
+      "api_type": "Download (CSV)",
+      "auth": "free academic registration",
+      "key_endpoints": {
+        "approved_drugs": "approved-drug-links",
+        "drug_targets": "target-all-polypeptide-ids",
+        "drug_enzymes": "enzyme-all-polypeptide-ids"
+      },
+      "best_practice": "Download open data CSV files; filter by approved status; use for drug-target interaction network; cross-reference with ChEMBL for activity data",
+      "reference": "PMID:34752579"
+    },
+    "omim": {
+      "name": "OMIM",
+      "url": "https://www.omim.org/",
+      "api_base": "https://api.omim.org/api/",
+      "api_type": "REST",
+      "auth": "api_key required (free academic registration)",
+      "key_endpoints": {
+        "gene_map": "geneMap/search?search={gene}&format=json&apiKey={key}",
+        "entry": "entry?mimNumber={mim_number}&include=all&format=json&apiKey={key}",
+        "clinical_synopsis": "clinicalSynopsis?mimNumber={mim_number}&format=json&apiKey={key}"
+      },
+      "best_practice": "Register for free API key; use for Mendelian disease associations; filter by phenotype_map_key=3 (confirmed molecular basis); combine with ClinVar for variant-disease links",
+      "reference": "PMID:30445645"
+    }
+  },
+  "orf_peptide": {
+    "ncbi_orf_finder": {
+      "name": "NCBI ORF Finder",
+      "url": "https://www.ncbi.nlm.nih.gov/orffinder/",
+      "api_base": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "api_type": "REST/Entrez + in-process ORF detection",
+      "auth": "none",
+      "rate_limit": "3/s",
+      "description": "Identifies all open reading frames in a nucleotide sequence",
+      "data_types": [
+        "ORF positions",
+        "ORF sequences",
+        "reading frames"
+      ]
+    },
+    "peptide_atlas": {
+      "name": "PeptideAtlas",
+      "url": "https://peptideatlas.org/",
+      "api_base": "https://peptideatlas.org/api/peptideatlas/1.0/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "10/s",
+      "description": "Compendium of peptides identified in proteomics experiments",
+      "data_types": [
+        "detected peptides",
+        "protein presence levels",
+        "observation counts"
+      ]
+    },
+    "iedb": {
+      "name": "IEDB (Immune Epitope Database)",
+      "url": "https://www.iedb.org/",
+      "api_base": "https://query.iedb.org/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "10/s",
+      "description": "Curated database of immune epitopes (T-cell and B-cell)",
+      "data_types": [
+        "T-cell epitopes",
+        "B-cell epitopes",
+        "MHC alleles",
+        "assay results"
+      ]
+    },
+    "apd3": {
+      "name": "APD3 (Antimicrobial Peptide Database)",
+      "url": "https://aps.unmc.edu/",
+      "api_base": "https://aps.unmc.edu/AP/",
+      "api_type": "HTML/CGI",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Comprehensive database of antimicrobial peptides",
+      "data_types": [
+        "AMP sequences",
+        "activity",
+        "organism source"
+      ]
+    },
+    "dbamp": {
+      "name": "dbAMP",
+      "url": "https://dbamp.cmdm.tw/",
+      "api_base": "https://dbamp.cmdm.tw/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of antimicrobial peptides with activity annotations",
+      "data_types": [
+        "AMP sequences",
+        "activity",
+        "MIC values",
+        "organism"
+      ]
+    },
+    "pepbdb": {
+      "name": "PepBDB (Peptide-Protein Binding Database)",
+      "url": "http://huanglab.phys.hust.edu.cn/pepbdb/",
+      "api_base": "http://huanglab.phys.hust.edu.cn/pepbdb/db/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Structural database of peptide-protein binding complexes",
+      "data_types": [
+        "PDB structures",
+        "peptide sequences",
+        "binding interfaces"
+      ]
+    },
+    "sapdb": {
+      "name": "SAPdb (Short Antimicrobial Peptides)",
+      "url": "https://www.bicnirrh.res.in/sapdb/",
+      "api_base": "https://www.bicnirrh.res.in/sapdb/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of short antimicrobial peptides (≤25 aa)",
+      "data_types": [
+        "peptide sequences",
+        "MIC values",
+        "activity"
+      ]
+    },
+    "camp": {
+      "name": "CAMP (Collection of Anti-Microbial Peptides R3)",
+      "url": "http://www.camp3.bicnirrh.res.in/",
+      "api_base": "http://www.camp3.bicnirrh.res.in/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Comprehensive collection of antimicrobial peptides with prediction tools",
+      "data_types": [
+        "AMP sequences",
+        "activity",
+        "hemolytic activity",
+        "prediction scores"
+      ]
+    },
+    "conoserver": {
+      "name": "ConoServer (Conotoxin Database)",
+      "url": "https://www.conoserver.org/",
+      "api_base": "https://www.conoserver.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of conotoxin peptides from cone snails",
+      "data_types": [
+        "conotoxin sequences",
+        "superfamilies",
+        "pharmacology",
+        "targets"
+      ]
+    }
+  },
+  "protein_advanced": {
+    "interpro": {
+      "name": "InterPro",
+      "url": "https://www.ebi.ac.uk/interpro/",
+      "api_base": "https://www.ebi.ac.uk/interpro/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "10/s",
+      "description": "Integrated database of protein families, domains and functional sites",
+      "data_types": [
+        "domain annotations",
+        "family classifications",
+        "GO terms",
+        "pathway links"
+      ]
+    },
+    "pfam": {
+      "name": "Pfam (via InterPro)",
+      "url": "https://pfam.xfam.org/",
+      "api_base": "https://www.ebi.ac.uk/interpro/api/entry/pfam/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "10/s",
+      "description": "Database of protein families and domains with HMM profiles",
+      "data_types": [
+        "domain positions",
+        "domain names",
+        "clan membership"
+      ]
+    },
+    "prosite": {
+      "name": "PROSITE (via UniProt)",
+      "url": "https://prosite.expasy.org/",
+      "api_base": "https://rest.uniprot.org/uniprotkb/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "10/s",
+      "description": "Database of protein domains, families and functional sites",
+      "data_types": [
+        "pattern matches",
+        "profile matches",
+        "entry names"
+      ]
+    },
+    "cath_scop": {
+      "name": "CATH/SCOP",
+      "url": "https://www.cathdb.info/",
+      "api_base": "https://www.cathdb.info/version/v4_3_0/api/rest/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Hierarchical classification of protein domain structures",
+      "data_types": [
+        "CATH domains",
+        "superfamily classifications",
+        "PDB mappings"
+      ]
+    },
+    "elm": {
+      "name": "ELM (Eukaryotic Linear Motif)",
+      "url": "http://elm.eu.org/",
+      "api_base": "http://elm.eu.org/instances.json",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of eukaryotic linear motifs in protein sequences",
+      "data_types": [
+        "motif instances",
+        "motif classes",
+        "functional annotations"
+      ]
+    },
+    "disprot": {
+      "name": "DisProt",
+      "url": "https://disprot.org/",
+      "api_base": "https://disprot.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of intrinsically disordered proteins and regions",
+      "data_types": [
+        "disorder regions",
+        "functional annotations",
+        "experimental evidence"
+      ]
+    },
+    "mobidb": {
+      "name": "MobiDB",
+      "url": "https://mobidb.org/",
+      "api_base": "https://mobidb.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of protein disorder and mobility annotations",
+      "data_types": [
+        "disorder predictions",
+        "mobility regions",
+        "consensus annotations"
+      ]
+    },
+    "protabank": {
+      "name": "ProtaBank",
+      "url": "https://protabank.org/",
+      "api_base": "https://protabank.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of protein stability and folding thermodynamic data",
+      "data_types": [
+        "ddG values",
+        "dTm values",
+        "mutation effects",
+        "experimental methods"
+      ]
+    },
+    "proteomicsdb": {
+      "name": "ProteomicsDB",
+      "url": "https://www.proteomicsdb.org/",
+      "api_base": "https://www.proteomicsdb.org/proteomicsdb/logic/api/",
+      "api_type": "OData REST",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Human proteome resource with tissue expression data",
+      "data_types": [
+        "tissue expression",
+        "peptide identifications",
+        "protein abundance"
+      ]
+    },
+    "hpa_protein": {
+      "name": "Human Protein Atlas (Protein)",
+      "url": "https://www.proteinatlas.org/",
+      "api_base": "https://www.proteinatlas.org/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Protein expression atlas with IHC and subcellular localization data",
+      "data_types": [
+        "tissue expression",
+        "subcellular locations",
+        "pathology data"
+      ]
+    }
+  },
+  "ptm_advanced": {
+    "iptmnet": {
+      "name": "iPTMnet",
+      "url": "https://research.bioinformatics.udel.edu/iptmnet/",
+      "api_base": "https://research.bioinformatics.udel.edu/iptmnet/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Integrated resource for PTM information from multiple databases",
+      "data_types": [
+        "PTM sites",
+        "PTM types",
+        "enzyme-substrate relationships",
+        "PMIDs"
+      ]
+    },
+    "phosphoelm": {
+      "name": "PhosphoELM",
+      "url": "http://phospho.elm.eu.org/",
+      "api_base": "http://phospho.elm.eu.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Database of experimentally verified phosphorylation sites",
+      "data_types": [
+        "phosphorylation sites",
+        "kinases",
+        "species",
+        "experimental evidence"
+      ]
+    },
+    "glyconnect": {
+      "name": "GlyConnect",
+      "url": "https://glyconnect.expasy.org/",
+      "api_base": "https://glyconnect.expasy.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Protein glycosylation database with structural glycan data",
+      "data_types": [
+        "glycosylation sites",
+        "glycan structures",
+        "glycan types",
+        "evidence"
+      ]
+    },
+    "glygen": {
+      "name": "GlyGen",
+      "url": "https://www.glygen.org/",
+      "api_base": "https://api.glygen.org/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "5/s",
+      "description": "Computational and informatics resources for glycoscience",
+      "data_types": [
+        "glycoproteins",
+        "glycosylation sites",
+        "glycan IDs",
+        "species"
+      ]
+    },
+    "sumosp": {
+      "name": "SUMOsp/GPS-SUMO",
+      "url": "http://sumosp.biocuckoo.cn/",
+      "api_base": "http://sumosp.biocuckoo.cn/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "3/s",
+      "description": "SUMOylation site prediction database and tool",
+      "data_types": [
+        "SUMOylation sites",
+        "prediction scores",
+        "SUMO motifs"
+      ]
+    },
+    "ubpred": {
+      "name": "UbPred",
+      "url": "http://www.ubpred.org/",
+      "api_base": "http://www.ubpred.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "3/s",
+      "description": "Ubiquitination site prediction tool",
+      "data_types": [
+        "ubiquitination sites",
+        "prediction scores",
+        "confidence levels"
+      ]
+    },
+    "netphos": {
+      "name": "NetPhos 3.1",
+      "url": "https://services.healthtech.dtu.dk/services/NetPhos-3.1/",
+      "api_base": "https://services.healthtech.dtu.dk/cgi-bin/webface2.cgi",
+      "api_type": "REST/CGI",
+      "auth": "none",
+      "rate_limit": "3/s",
+      "description": "Neural network-based phosphorylation site prediction",
+      "data_types": [
+        "phosphorylation predictions",
+        "kinase specificity",
+        "prediction scores"
+      ]
+    },
+    "depod": {
+      "name": "DEPOD (Dephosphorylation Database)",
+      "url": "http://www.depod.org/",
+      "api_base": "http://www.depod.org/api/",
+      "api_type": "REST JSON",
+      "auth": "none",
+      "rate_limit": "3/s",
+      "description": "Database of human dephosphorylation reactions and phosphatases",
+      "data_types": [
+        "phosphatase-substrate pairs",
+        "dephosphorylation sites",
+        "experimental methods"
+      ]
+    }
+  }
+}

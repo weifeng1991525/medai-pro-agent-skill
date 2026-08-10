@@ -1,0 +1,782 @@
+{
+  "_meta": {
+    "version": "4.0.0",
+    "total_workflows": 11,
+    "last_updated": "2026-03-24"
+  },
+  "gene_comprehensive": {
+    "name": "Gene Comprehensive Analysis",
+    "description": "Full multi-database analysis for a single gene/protein",
+    "input": {
+      "gene_symbol": "str",
+      "species": "str (default: human)"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "gene_basic_info",
+        "databases": [
+          "ncbi_gene",
+          "uniprot",
+          "ensembl"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 2,
+        "name": "protein_structure",
+        "databases": [
+          "pdb",
+          "alphafold"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 3,
+        "name": "expression_profile",
+        "databases": [
+          "gtex",
+          "geo"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 4,
+        "name": "ppi_network",
+        "databases": [
+          "string",
+          "biogrid"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 5,
+        "name": "promoter_analysis",
+        "databases": [
+          "ensembl",
+          "jaspar",
+          "encode",
+          "ucsc"
+        ],
+        "parallel": false
+      },
+      {
+        "step": 6,
+        "name": "mirna_targets",
+        "databases": [
+          "mirdb",
+          "mirtarbase",
+          "targetscan"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 7,
+        "name": "ptm_sites",
+        "databases": [
+          "phosphositeplus",
+          "dbptm"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 8,
+        "name": "rna_modifications",
+        "databases": [
+          "rmbase",
+          "m6a_atlas"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 9,
+        "name": "methylation",
+        "databases": [
+          "encode_methylation",
+          "ucsc_cpg"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 10,
+        "name": "disease_associations",
+        "databases": [
+          "disgenet",
+          "opentargets",
+          "clinvar",
+          "gwas_catalog"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 11,
+        "name": "pathway_enrichment",
+        "databases": [
+          "kegg",
+          "reactome",
+          "go"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 12,
+        "name": "drug_targets",
+        "databases": [
+          "chembl",
+          "drugbank",
+          "bindingdb"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 13,
+        "name": "variants",
+        "databases": [
+          "clinvar",
+          "gnomad",
+          "dbsnp"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 14,
+        "name": "sirna_design",
+        "databases": [
+          "local_algorithm"
+        ],
+        "parallel": false
+      },
+      {
+        "step": 15,
+        "name": "primer_design",
+        "databases": [
+          "primer3_local"
+        ],
+        "parallel": false
+      }
+    ],
+    "visualization_order": [
+      "gene_overview_panel",
+      "protein_domain_plot",
+      "ppi_network",
+      "expression_heatmap",
+      "promoter_tf_map",
+      "mirna_summary",
+      "ptm_distribution",
+      "rna_mod_sites",
+      "disease_network",
+      "pathway_bubble",
+      "drug_interaction",
+      "variant_lollipop",
+      "gwas_plot",
+      "sirna_efficacy",
+      "methylation_profile",
+      "tcm_network"
+    ]
+  },
+  "tcm_network_pharmacology": {
+    "name": "TCM Network Pharmacology",
+    "description": "Traditional Chinese Medicine network pharmacology workflow",
+    "input": {
+      "herb_name": "str",
+      "disease": "str"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "herb_ingredients",
+        "databases": [
+          "tcmsp",
+          "herb"
+        ],
+        "filter": "OB>=30 AND DL>=0.18"
+      },
+      {
+        "step": 2,
+        "name": "ingredient_targets",
+        "databases": [
+          "tcmsp",
+          "swisstargetprediction"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 3,
+        "name": "disease_targets",
+        "databases": [
+          "disgenet",
+          "omim"
+        ]
+      },
+      {
+        "step": 4,
+        "name": "target_overlap",
+        "method": "Venn intersection of herb_targets and disease_targets"
+      },
+      {
+        "step": 5,
+        "name": "ppi_network",
+        "databases": [
+          "string"
+        ],
+        "filter": "score>=400"
+      },
+      {
+        "step": 6,
+        "name": "pathway_enrichment",
+        "databases": [
+          "kegg",
+          "go",
+          "reactome"
+        ]
+      },
+      {
+        "step": 7,
+        "name": "molecular_docking",
+        "databases": [
+          "pubchem_3d",
+          "pdb"
+        ],
+        "tool": "AutoDock Vina"
+      }
+    ]
+  },
+  "mirna_target_analysis": {
+    "name": "miRNA Target Gene Analysis",
+    "input": {
+      "mirna_id": "str (e.g. hsa-miR-21-5p)"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "mirna_info",
+        "databases": [
+          "mirbase"
+        ]
+      },
+      {
+        "step": 2,
+        "name": "predicted_targets",
+        "databases": [
+          "mirdb",
+          "targetscan"
+        ],
+        "parallel": true,
+        "filter": "score>=80"
+      },
+      {
+        "step": 3,
+        "name": "validated_targets",
+        "databases": [
+          "mirtarbase"
+        ],
+        "filter": "Strong evidence"
+      },
+      {
+        "step": 4,
+        "name": "consensus_targets",
+        "method": "intersection of predicted and validated"
+      },
+      {
+        "step": 5,
+        "name": "target_pathways",
+        "databases": [
+          "kegg",
+          "go"
+        ]
+      },
+      {
+        "step": 6,
+        "name": "disease_relevance",
+        "databases": [
+          "disgenet",
+          "opentargets"
+        ]
+      }
+    ]
+  },
+  "variant_annotation": {
+    "name": "Genetic Variant Annotation",
+    "input": {
+      "gene_symbol": "str"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "clinvar_variants",
+        "databases": [
+          "clinvar"
+        ],
+        "filter": "Pathogenic/Likely_pathogenic"
+      },
+      {
+        "step": 2,
+        "name": "gnomad_variants",
+        "databases": [
+          "gnomad"
+        ],
+        "filter": "AF<0.001 OR LoF"
+      },
+      {
+        "step": 3,
+        "name": "gwas_hits",
+        "databases": [
+          "gwas_catalog"
+        ],
+        "filter": "p<5e-8"
+      },
+      {
+        "step": 4,
+        "name": "functional_annotation",
+        "databases": [
+          "ensembl_vep"
+        ]
+      },
+      {
+        "step": 5,
+        "name": "protein_impact",
+        "databases": [
+          "uniprot",
+          "pdb"
+        ]
+      }
+    ]
+  },
+  "drug_target_analysis": {
+    "name": "Drug-Target Interaction Analysis",
+    "input": {
+      "gene_symbol": "str"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "known_drugs",
+        "databases": [
+          "chembl",
+          "drugbank"
+        ],
+        "parallel": true
+      },
+      {
+        "step": 2,
+        "name": "binding_data",
+        "databases": [
+          "bindingdb"
+        ],
+        "filter": "IC50<1000nM"
+      },
+      {
+        "step": 3,
+        "name": "clinical_trials",
+        "databases": [
+          "opentargets"
+        ],
+        "filter": "phase>=2"
+      },
+      {
+        "step": 4,
+        "name": "structure_based",
+        "databases": [
+          "pdb",
+          "pubchem_3d"
+        ],
+        "tool": "AutoDock Vina"
+      }
+    ]
+  },
+  "ncrna_interaction_analysis": {
+    "name": "ncRNA Interaction Network Analysis (v3)",
+    "description": "Comprehensive ncRNA regulatory network: ceRNA, circRNA axis, lncRNA-disease, RBP binding",
+    "input": {
+      "gene_symbol": "str"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "cerna_network",
+        "databases": [
+          "encori"
+        ],
+        "description": "ceRNA network: shared miRNA sponges between lncRNA/circRNA and mRNA",
+        "filter": "pValue<0.05 AND interNum>=1"
+      },
+      {
+        "step": 2,
+        "name": "mirna_targets_encori",
+        "databases": [
+          "encori"
+        ],
+        "description": "CLIP-seq validated miRNA-target interactions",
+        "filter": "clipExpNum>=1 AND programNum>=2"
+      },
+      {
+        "step": 3,
+        "name": "circrna_annotation",
+        "databases": [
+          "circbase",
+          "circfunbase"
+        ],
+        "parallel": true,
+        "description": "circRNA annotation by host gene + functional annotation"
+      },
+      {
+        "step": 4,
+        "name": "circrna_disease",
+        "databases": [
+          "circrnadisease"
+        ],
+        "description": "circRNA-disease associations"
+      },
+      {
+        "step": 5,
+        "name": "lncrna_disease",
+        "databases": [
+          "lncrnadisease",
+          "lnc2cancer",
+          "rnadisease"
+        ],
+        "parallel": true,
+        "description": "lncRNA/ncRNA-disease associations from multiple databases"
+      },
+      {
+        "step": 6,
+        "name": "rbp_binding",
+        "databases": [
+          "encori",
+          "postar3"
+        ],
+        "parallel": true,
+        "description": "RBP binding sites from CLIP-seq data",
+        "filter": "clipExpNum>=3"
+      }
+    ],
+    "figures": [
+      "Fig17",
+      "Fig18",
+      "Fig19",
+      "Fig20",
+      "Fig24"
+    ]
+  },
+  "immune_microenvironment_analysis": {
+    "name": "Tumor Immune Microenvironment Analysis (v3)",
+    "description": "Tumor immune infiltration, metabolomics, and pharmacogenomics",
+    "input": {
+      "gene_symbol": "str",
+      "disease_name": "str (optional)"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "immune_infiltration",
+        "databases": [
+          "timer2",
+          "tisidb"
+        ],
+        "parallel": true,
+        "description": "Immune cell infiltration across 33 TCGA cancer types",
+        "filter": "pValue<0.05"
+      },
+      {
+        "step": 2,
+        "name": "immune_gene_annotation",
+        "databases": [
+          "immport"
+        ],
+        "description": "Check if gene is immune-related; retrieve immune gene lists"
+      },
+      {
+        "step": 3,
+        "name": "metabolite_associations",
+        "databases": [
+          "hmdb"
+        ],
+        "description": "Human metabolite-gene associations from HMDB v5"
+      },
+      {
+        "step": 4,
+        "name": "pharmacogenomics",
+        "databases": [
+          "pharmgkb",
+          "ttd"
+        ],
+        "parallel": true,
+        "description": "Drug labels, clinical annotations, target status"
+      },
+      {
+        "step": 5,
+        "name": "mendelian_disease",
+        "databases": [
+          "omim"
+        ],
+        "description": "Mendelian disease associations (phenotype_map_key=3)"
+      },
+      {
+        "step": 6,
+        "name": "drug_interactions",
+        "databases": [
+          "drugbank_open"
+        ],
+        "description": "Drug-target interactions from DrugBank open data"
+      }
+    ],
+    "figures": [
+      "Fig21",
+      "Fig22",
+      "Fig23",
+      "Fig24"
+    ]
+  },
+  "orf_peptide_analysis": {
+    "id": "orf_peptide_analysis",
+    "name": "ORF & Peptide Analysis",
+    "cli_mode": "orf",
+    "description": "Comprehensive ORF prediction and peptide database analysis",
+    "databases": [
+      "ncbi_orf_finder",
+      "peptide_atlas",
+      "iedb",
+      "apd3",
+      "dbamp",
+      "pepbdb",
+      "sapdb",
+      "camp",
+      "conoserver"
+    ],
+    "figures": [
+      25,
+      26,
+      27,
+      28,
+      36
+    ],
+    "excel_sheets": [
+      "ORF_Analysis",
+      "PeptideAtlas",
+      "IEDB_Epitopes",
+      "Antimicrobial_Peptides"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "name": "Fetch mRNA sequence",
+        "adapter": "orf_peptide",
+        "function": "query_ncbi_orf"
+      },
+      {
+        "step": 2,
+        "name": "Query PeptideAtlas",
+        "adapter": "orf_peptide",
+        "function": "query_peptide_atlas"
+      },
+      {
+        "step": 3,
+        "name": "Query IEDB epitopes",
+        "adapter": "orf_peptide",
+        "function": "query_iedb"
+      },
+      {
+        "step": 4,
+        "name": "Query AMP databases",
+        "adapter": "orf_peptide",
+        "function": "query_apd3,query_dbamp,query_camp"
+      },
+      {
+        "step": 5,
+        "name": "Generate figures 25-28",
+        "adapter": "visualization",
+        "function": "plot_orf_distribution,plot_peptide_coverage,plot_immune_epitope_heatmap,plot_amp_radar"
+      }
+    ],
+    "estimated_time_seconds": 45,
+    "parallel": true
+  },
+  "protein_advanced_analysis": {
+    "id": "protein_advanced_analysis",
+    "name": "Advanced Protein Analysis",
+    "cli_mode": "protein",
+    "description": "Deep protein domain, disorder, motif and stability analysis",
+    "databases": [
+      "interpro",
+      "pfam",
+      "prosite",
+      "cath_scop",
+      "elm",
+      "disprot",
+      "mobidb",
+      "protabank",
+      "proteomicsdb",
+      "hpa_protein"
+    ],
+    "figures": [
+      29,
+      30,
+      31,
+      32,
+      36
+    ],
+    "excel_sheets": [
+      "InterPro_Domains",
+      "Disordered_Regions",
+      "ELM_Motifs",
+      "Protein_Stability"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "name": "Resolve UniProt ID",
+        "adapter": "protein_advanced",
+        "function": "_uniprot_id"
+      },
+      {
+        "step": 2,
+        "name": "Query InterPro/Pfam/PROSITE",
+        "adapter": "protein_advanced",
+        "function": "query_interpro,query_pfam,query_prosite"
+      },
+      {
+        "step": 3,
+        "name": "Query CATH/SCOP",
+        "adapter": "protein_advanced",
+        "function": "query_cath_scop"
+      },
+      {
+        "step": 4,
+        "name": "Query ELM/DisProt/MobiDB",
+        "adapter": "protein_advanced",
+        "function": "query_elm,query_disprot,query_mobidb"
+      },
+      {
+        "step": 5,
+        "name": "Query ProtaBank/ProteomicsDB/HPA",
+        "adapter": "protein_advanced",
+        "function": "query_protabank,query_proteomicsdb,query_hpa_protein"
+      },
+      {
+        "step": 6,
+        "name": "Generate figures 29-32",
+        "adapter": "visualization",
+        "function": "plot_interpro_domain_map,plot_idr_regions,plot_elm_distribution,plot_protein_stability"
+      }
+    ],
+    "estimated_time_seconds": 60,
+    "parallel": true
+  },
+  "ptm_advanced_analysis": {
+    "id": "ptm_advanced_analysis",
+    "name": "Advanced PTM Analysis",
+    "cli_mode": "ptm_advanced",
+    "description": "Comprehensive PTM analysis including glycosylation, SUMOylation, ubiquitination and phosphorylation prediction",
+    "databases": [
+      "iptmnet",
+      "phosphoelm",
+      "glyconnect",
+      "glygen",
+      "sumosp",
+      "ubpred",
+      "netphos",
+      "depod"
+    ],
+    "figures": [
+      33,
+      34,
+      35,
+      36
+    ],
+    "excel_sheets": [
+      "PTM_Advanced",
+      "Glycosylation",
+      "Phospho_Prediction"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "name": "Query iPTMnet",
+        "adapter": "ptm_advanced",
+        "function": "query_iptmnet"
+      },
+      {
+        "step": 2,
+        "name": "Query PhosphoELM",
+        "adapter": "ptm_advanced",
+        "function": "query_phosphoelm"
+      },
+      {
+        "step": 3,
+        "name": "Query GlyConnect/GlyGen",
+        "adapter": "ptm_advanced",
+        "function": "query_glyconnect,query_glygen"
+      },
+      {
+        "step": 4,
+        "name": "Query SUMOsp/UbPred",
+        "adapter": "ptm_advanced",
+        "function": "query_sumosp,query_ubpred"
+      },
+      {
+        "step": 5,
+        "name": "Query NetPhos/DEPOD",
+        "adapter": "ptm_advanced",
+        "function": "query_netphos,query_depod"
+      },
+      {
+        "step": 6,
+        "name": "Generate figures 33-35",
+        "adapter": "visualization",
+        "function": "plot_ptm_network,plot_glycosylation_sites,plot_phosphorylation_prediction"
+      }
+    ],
+    "estimated_time_seconds": 50,
+    "parallel": true
+  },
+  "batch_comparison": {
+    "id": "batch_comparison",
+    "name": "Batch Gene Comparison",
+    "cli_mode": "comprehensive",
+    "description": "Parallel analysis of multiple genes with cross-gene comparison heatmap",
+    "databases": [
+      "all"
+    ],
+    "figures": [
+      36
+    ],
+    "excel_sheets": [
+      "Batch_Summary"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "name": "Load gene list",
+        "adapter": "batch_runner",
+        "function": "load_gene_list"
+      },
+      {
+        "step": 2,
+        "name": "Run parallel per-gene analysis",
+        "adapter": "batch_runner",
+        "function": "run_batch"
+      },
+      {
+        "step": 3,
+        "name": "Aggregate batch summary",
+        "adapter": "batch_runner",
+        "function": "_aggregate_batch_summary"
+      },
+      {
+        "step": 4,
+        "name": "Generate batch comparison heatmap (Fig36)",
+        "adapter": "visualization",
+        "function": "plot_batch_comparison_heatmap"
+      },
+      {
+        "step": 5,
+        "name": "Export batch Excel + JSON",
+        "adapter": "report_generator",
+        "function": "generate_excel"
+      }
+    ],
+    "estimated_time_seconds": 120,
+    "parallel": true,
+    "batch_capable": true
+  }
+}

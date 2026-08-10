@@ -1,0 +1,325 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "description": "Standard query templates for each database adapter"
+  },
+  "ncbi_gene": {
+    "search_by_symbol": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+      "params": {
+        "db": "gene",
+        "term": "{symbol}[Gene Name] AND Homo sapiens[Organism] AND alive[prop]",
+        "retmode": "json",
+        "retmax": 5
+      },
+      "notes": "Use alive[prop] to exclude discontinued records"
+    },
+    "fetch_summary": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+      "params": {
+        "db": "gene",
+        "id": "{gene_id}",
+        "retmode": "json"
+      }
+    },
+    "batch_fetch": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+      "params": {
+        "db": "gene",
+        "id": "{comma_ids}",
+        "rettype": "gene_table",
+        "retmode": "text"
+      },
+      "notes": "Comma-separate up to 500 IDs"
+    }
+  },
+  "uniprot": {
+    "search_reviewed": {
+      "url": "https://rest.uniprot.org/uniprotkb/search",
+      "params": {
+        "query": "gene_exact:{symbol} AND organism_id:9606 AND reviewed:true",
+        "format": "json",
+        "fields": "accession,gene_names,protein_name,sequence,go,keywords,cc_function,cc_subcellular_location,ft_domain,ft_mod_res,xref_pdb,xref_string,length,mass"
+      },
+      "notes": "reviewed:true = Swiss-Prot (manually curated)"
+    },
+    "get_entry": {
+      "url": "https://rest.uniprot.org/uniprotkb/{accession}.json"
+    },
+    "get_fasta": {
+      "url": "https://rest.uniprot.org/uniprotkb/{accession}.fasta"
+    }
+  },
+  "ensembl": {
+    "lookup_symbol": {
+      "url": "https://rest.ensembl.org/lookup/symbol/homo_sapiens/{symbol}",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "params": {
+        "expand": 1
+      },
+      "notes": "Returns gene + transcript + exon info"
+    },
+    "get_sequence": {
+      "url": "https://rest.ensembl.org/sequence/id/{ensembl_id}",
+      "params": {
+        "type": "genomic",
+        "expand_5prime": 2000,
+        "expand_3prime": 500
+      },
+      "notes": "expand_5prime=2000 for promoter region"
+    },
+    "vep_hgvs": {
+      "url": "https://rest.ensembl.org/vep/human/hgvs/{hgvs}",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  "pdb": {
+    "search_by_gene": {
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "method": "POST",
+      "body": {
+        "query": {
+          "type": "terminal",
+          "service": "text",
+          "parameters": {
+            "attribute": "rcsb_gene_name.value",
+            "operator": "exact_match",
+            "value": "{gene}"
+          }
+        },
+        "return_type": "entry",
+        "request_options": {
+          "paginate": {
+            "start": 0,
+            "rows": 10
+          },
+          "sort": [
+            {
+              "sort_by": "score",
+              "direction": "descending"
+            }
+          ]
+        }
+      }
+    },
+    "get_entry": {
+      "url": "https://data.rcsb.org/rest/v1/core/entry/{pdb_id}"
+    },
+    "download_pdb": {
+      "url": "https://files.rcsb.org/download/{pdb_id}.pdb"
+    }
+  },
+  "alphafold": {
+    "get_prediction": {
+      "url": "https://alphafold.ebi.ac.uk/api/prediction/{uniprot_accession}",
+      "notes": "Returns pdbUrl, cifUrl, paeImageUrl"
+    },
+    "download_pdb": {
+      "url": "https://alphafold.ebi.ac.uk/files/AF-{accession}-F1-model_v4.pdb"
+    }
+  },
+  "gtex": {
+    "median_expression": {
+      "url": "https://gtexportal.org/api/v2/expression/medianGeneExpression",
+      "params": {
+        "gencodeId": "{gencode_id}",
+        "datasetId": "gtex_v8"
+      },
+      "notes": "gencodeId = ENSG00000141510.11 format (with version number)"
+    },
+    "tissue_list": {
+      "url": "https://gtexportal.org/api/v2/dataset/tissueSiteDetail"
+    }
+  },
+  "string": {
+    "network": {
+      "url": "https://string-db.org/api/json/network",
+      "params": {
+        "identifiers": "{gene}",
+        "species": 9606,
+        "required_score": 400,
+        "caller_identity": "bio_db_query_skill"
+      }
+    },
+    "interaction_partners": {
+      "url": "https://string-db.org/api/json/interaction_partners",
+      "params": {
+        "identifiers": "{gene}",
+        "species": 9606,
+        "limit": 50,
+        "required_score": 400,
+        "caller_identity": "bio_db_query_skill"
+      }
+    },
+    "enrichment": {
+      "url": "https://string-db.org/api/json/enrichment",
+      "params": {
+        "identifiers": "{genes_newline_sep}",
+        "species": 9606,
+        "caller_identity": "bio_db_query_skill"
+      }
+    }
+  },
+  "jaspar": {
+    "search_tf": {
+      "url": "https://jaspar.elixir.no/api/v1/matrix/",
+      "params": {
+        "name": "{tf_name}",
+        "collection": "CORE",
+        "species": 9606,
+        "format": "json",
+        "page_size": 10
+      }
+    },
+    "get_matrix": {
+      "url": "https://jaspar.elixir.no/api/v1/matrix/{matrix_id}/",
+      "notes": "Returns PWM as pfm (position frequency matrix)"
+    }
+  },
+  "mirdb": {
+    "bulk_download": {
+      "url": "https://mirdb.org/download/miRDB_v6.0_prediction_result.txt.gz",
+      "notes": "Columns: miRNA_Name, Gene_Symbol, Target_Score (0-100). Filter Score>=80"
+    }
+  },
+  "mirtarbase": {
+    "bulk_download": {
+      "url": "https://mirtarbase.cuhk.edu.cn/~miRTarBase/miRTarBase_2022/cache/download/miRTarBase_MTI.xlsx",
+      "notes": "Columns: miRNA, Species(miRNA), Target Gene, Experiments, Support Type"
+    }
+  },
+  "kegg": {
+    "find_gene": {
+      "url": "https://rest.kegg.jp/find/hsa/{gene_symbol}"
+    },
+    "get_pathways": {
+      "url": "https://rest.kegg.jp/link/pathway/hsa:{kegg_gene_id}"
+    },
+    "get_pathway_genes": {
+      "url": "https://rest.kegg.jp/link/hsa/pathway:{pathway_id}"
+    },
+    "get_pathway_info": {
+      "url": "https://rest.kegg.jp/get/{pathway_id}"
+    }
+  },
+  "reactome": {
+    "pathways_for_protein": {
+      "url": "https://reactome.org/ContentService/data/pathways/low/entity/{uniprot_id}",
+      "params": {
+        "species": 9606
+      }
+    },
+    "pathway_participants": {
+      "url": "https://reactome.org/ContentService/data/participants/{pathway_id}"
+    }
+  },
+  "chembl": {
+    "target_search": {
+      "url": "https://www.ebi.ac.uk/chembl/api/data/target/search",
+      "params": {
+        "q": "{gene_symbol}",
+        "organism": "Homo sapiens",
+        "format": "json",
+        "limit": 5
+      }
+    },
+    "activities": {
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity",
+      "params": {
+        "target_chembl_id": "{target_id}",
+        "pchembl_value__gte": 6,
+        "assay_type": "B",
+        "format": "json",
+        "limit": 100
+      },
+      "notes": "pchembl_value>=6 means IC50<=1uM"
+    }
+  },
+  "pubchem": {
+    "by_name": {
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{name}/JSON"
+    },
+    "by_cid": {
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/JSON"
+    },
+    "3d_sdf": {
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/record/SDF",
+      "params": {
+        "record_type": "3d",
+        "response_type": "save"
+      }
+    }
+  },
+  "gwas_catalog": {
+    "by_gene": {
+      "url": "https://www.ebi.ac.uk/gwas/rest/api/associations/search/findByGene",
+      "params": {
+        "geneName": "{gene}",
+        "size": 100
+      },
+      "notes": "Filter by pvalue_mlog >= 7.3 (p<5e-8)"
+    }
+  },
+  "disgenet": {
+    "gene_diseases": {
+      "url": "https://www.disgenet.org/api/gda/gene/{ncbi_gene_id}",
+      "params": {
+        "source": "ALL",
+        "format": "json"
+      },
+      "headers": {
+        "Authorization": "Bearer {api_key}"
+      },
+      "notes": "Filter score >= 0.3 for high confidence"
+    }
+  },
+  "clinvar": {
+    "search": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+      "params": {
+        "db": "clinvar",
+        "term": "{gene}[gene] AND (pathogenic[clinical_significance] OR likely_pathogenic[clinical_significance])",
+        "retmode": "json",
+        "retmax": 100
+      }
+    },
+    "summary": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+      "params": {
+        "db": "clinvar",
+        "id": "{ids}",
+        "retmode": "json"
+      }
+    }
+  },
+  "opentargets": {
+    "target_diseases": {
+      "url": "https://api.platform.opentargets.org/api/v4/graphql",
+      "method": "POST",
+      "body": {
+        "query": "{ target(ensemblId: \"{ensembl_id}\") { id approvedSymbol associatedDiseases(page:{index:0,size:20}) { rows { disease { id name } score } } } }"
+      }
+    },
+    "known_drugs": {
+      "url": "https://api.platform.opentargets.org/api/v4/graphql",
+      "method": "POST",
+      "body": {
+        "query": "{ target(ensemblId: \"{ensembl_id}\") { knownDrugs(size:50) { rows { drug { id name maximumClinicalTrialPhase } mechanismOfAction } } } }"
+      }
+    }
+  },
+  "gnomad": {
+    "gene_variants": {
+      "url": "https://gnomad.broadinstitute.org/api",
+      "method": "POST",
+      "body": {
+        "query": "{ gene(gene_symbol: \"{gene}\", reference_genome: GRCh38) { variants(dataset: gnomad_r4) { variant_id consequence lof { lof lof_filter } allele_freq { af } } } }"
+      },
+      "notes": "Filter lof.lof=HC for high-confidence LoF variants"
+    }
+  }
+}

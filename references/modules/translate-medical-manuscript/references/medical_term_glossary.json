@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "scope": "Medical research translation memory for Chinese-to-English manuscript work",
+  "rules": [
+    "Prefer established biomedical English over literal Chinese transliteration.",
+    "Keep abbreviations stable across abstract, main text, figures, and legends.",
+    "Use conservative wording when a mechanism is suggestive rather than proven.",
+    "Flag DFS/PFS, OS, PPAR subtype, and pathway-target mismatches for manual review."
+  ],
+  "hot_terms": [
+    {"category": "new_modifications", "source": "乳酸化修饰", "preferred": "lactylation", "notes": "Use for histone or protein lactylation; specify substrate if known."},
+    {"category": "new_modifications", "source": "琥珀酰化修饰", "preferred": "succinylation", "notes": "Standard PTM term."},
+    {"category": "new_modifications", "source": "巴豆酰化修饰", "preferred": "crotonylation", "notes": "Standard PTM term."},
+    {"category": "new_modifications", "source": "RNA m6A修饰", "preferred": "m6A RNA modification", "notes": "Write full term at first mention, then m6A."},
+    {"category": "new_modifications", "source": "RNA ac4C修饰", "preferred": "ac4C RNA modification", "notes": "N4-acetylcytidine on RNA."},
+    {"category": "organelle_interaction", "source": "线粒体-内质网接触位点", "preferred": "mitochondria-associated membranes (MAMs)", "notes": "MERCs is also acceptable if used consistently."},
+    {"category": "organelle_interaction", "source": "线粒体转移", "preferred": "mitochondrial transfer", "notes": "Keep context-specific directionality."},
+    {"category": "organelle_interaction", "source": "液-液相分离", "preferred": "liquid-liquid phase separation (LLPS)", "notes": "Phase separation is acceptable after first definition."},
+    {"category": "organelle_interaction", "source": "线粒体自噬", "preferred": "mitophagy", "notes": "Do not confuse with general autophagy."},
+    {"category": "programmed_cell_death", "source": "铁死亡", "preferred": "ferroptosis", "notes": "Often paired with lipid peroxidation, GPX4, SLC7A11."},
+    {"category": "programmed_cell_death", "source": "铜死亡", "preferred": "cuproptosis", "notes": "Newer term; keep consistent with mitochondrial metabolism context."},
+    {"category": "programmed_cell_death", "source": "双硫死亡", "preferred": "disulfidptosis", "notes": "Preserve the exact coined term."},
+    {"category": "programmed_cell_death", "source": "泛凋亡", "preferred": "PANoptosis", "notes": "Do not lowercase the PAN prefix."},
+    {"category": "microenvironment", "source": "肿瘤相关巨噬细胞", "preferred": "tumor-associated macrophages (TAMs)", "notes": "Use TAMs for plural cell population."},
+    {"category": "microenvironment", "source": "癌相关成纤维细胞", "preferred": "cancer-associated fibroblasts (CAFs)", "notes": "Use CAFs for plural cell population."},
+    {"category": "microenvironment", "source": "外泌体通讯", "preferred": "exosomal communication", "notes": "Use exosome-mediated communication if clearer in context."},
+    {"category": "microenvironment", "source": "空间转录组邻域分析", "preferred": "spatial niche analysis", "notes": "Use only if the source really refers to spatial niche structure."},
+    {"category": "metabolism_immunity", "source": "糖酵解酶兼职功能", "preferred": "moonlighting functions of glycolytic enzymes", "notes": "Avoid literal awkward wording."},
+    {"category": "metabolism_immunity", "source": "脂肪酸氧化", "preferred": "fatty acid oxidation (FAO)", "notes": "First use define FAO."},
+    {"category": "metabolism_immunity", "source": "单碳代谢", "preferred": "one-carbon metabolism", "notes": "Common cancer metabolism term."},
+    {"category": "metabolism_immunity", "source": "胆固醇稳态", "preferred": "cholesterol homeostasis", "notes": "Keep regulatory direction precise."},
+    {"category": "high_risk", "source": "半抑制浓度", "preferred": "half-maximal inhibitory concentration (IC50)", "notes": "Use IC50, not half inhibitory concentration."},
+    {"category": "high_risk", "source": "总生存期", "preferred": "overall survival (OS)", "notes": "Do not confuse with DFS/PFS."},
+    {"category": "high_risk", "source": "无病生存期", "preferred": "disease-free survival (DFS)", "notes": "Use only if the study truly measured DFS."},
+    {"category": "high_risk", "source": "无进展生存期", "preferred": "progression-free survival (PFS)", "notes": "Use only if the study truly measured PFS."},
+    {"category": "high_risk", "source": "免疫组织化学", "preferred": "immunohistochemistry (IHC)", "notes": "Avoid inconsistent capitalization."},
+    {"category": "high_risk", "source": "蛋白质印迹", "preferred": "western blotting", "notes": "Use western blot if manuscript style is shorter."},
+    {"category": "high_risk", "source": "实时荧光定量PCR", "preferred": "quantitative real-time PCR (qRT-PCR)", "notes": "Use qRT-PCR consistently."},
+    {"category": "high_risk", "source": "流式细胞术", "preferred": "flow cytometry", "notes": "Do not shorten unless needed."},
+    {"category": "high_risk", "source": "免疫共沉淀", "preferred": "co-immunoprecipitation (Co-IP)", "notes": "Use Co-IP for repeated mentions."}
+  ]
+}

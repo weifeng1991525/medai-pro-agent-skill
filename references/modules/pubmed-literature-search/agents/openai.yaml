@@ -1,0 +1,4 @@
+interface:
+  display_name: "PubMed 文献检索"
+  short_description: "批量检索 PubMed 文献并导出 nbib、xlsx 和初筛结果"
+  default_prompt: "请使用 $pubmed-literature-search 检索 PubMed 文献，并以表格形式输出（列：标题、出版年、PubMed ID、文献链接、关键点说明）；如用户要最新几篇，优先使用 --latest 或 --cell-death-latest。仅当用户明确要求导出 Excel、nbib 等材料时才生成文件。"

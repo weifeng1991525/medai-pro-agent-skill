@@ -1,66 +1,50 @@
 ---
-name: medai-pro-agent
-description: Call MedAI Pro website research tools from Codex, Trae, Qwen, or other AI agents using a user-provided MedAI API ID/API Key. Use when the user wants to query MedAI Pro knowledge bases, generate NSFC budgets, convert nucleotide sequences, calculate reagent dilutions, or retrieve prompt templates for MedAI text-writing features while using the agent's own AI model for text generation.
+name: med-science-skill
+description: Umbrella biomedical research skill that combines MedAI Pro website API tools with bundled research workflows. Use when Codex needs MedAI Pro knowledge-base search, NSFC budget generation, charged drawing through website credits, gene/protein database querying, PubMed and full-text literature retrieval, medical paper drafting, scientific plotting, pathology image analysis, grant writing, manuscript or grant revision, medical manuscript translation, or title/abstract/keyword generation for biomedical projects.
 ---
 
-# MedAI Pro Agent
+# Med Science Skill
 
-Use this skill to call MedAI Pro website functions through the user's API ID/API Key. Do not call MedAI Pro's website text-generation endpoint for writing tasks; for text-writing tools, request an `agent_prompt` template and generate the final text with your own model.
+Use this skill as the top-level router for MedAI Pro API calls and the bundled biomedical research modules. Load only the relevant reference module for the user's task.
 
-## Setup
+## Core Rules
 
-Require either environment variables or explicit script arguments:
+- Use `scripts/medai_client.py` for MedAI Pro website API calls. Read `references/api.md` when exact request or response fields are needed.
+- For MedAI text-writing features, call `agent_prompt` only to retrieve the website prompt template, then generate the final text with the current agent model.
+- For drawing features, always use `drawing_quota`, then `image_generate` or `image_edit` through the website API so the API Key owner's free-trial and paid draw-credit rules are enforced.
+- For bundled modules, read the module's own `SKILL.md` or `skill.md` before running its scripts. Preserve each module's original workflow unless the user asks for a change.
 
-- `MEDAI_API_ID`: API ID from the MedAI Pro member center, starts with `ak_`.
-- `MEDAI_API_KEY`: API Key shown once at creation, starts with `mk_`.
-- `MEDAI_BASE_URL` optional, default `https://web.anernor.com`.
+## MedAI Pro API Tools
 
-## Quick Commands
+Use the API client for these website-backed functions:
 
-Use `scripts/medai_client.py` for deterministic API calls.
+- Knowledge bases: `pathway_hotspots`, `flow_cytometry`, `paper_methods`
+- Research utilities: `nsfc_budget`, `sequence_convert`, `reagent_calc`
+- Agent-side prompt templates: `agent_prompt`
+- Metered drawing: `drawing_quota`, `image_generate`, `image_edit`
 
-```bash
-python scripts/medai_client.py list_tools
-python scripts/medai_client.py knowledge_categories --dataset pathway_hotspots
-python scripts/medai_client.py knowledge_search --dataset pathway_hotspots --category "程序性细胞死亡通路" --limit 20
-python scripts/medai_client.py knowledge_search --dataset flow_cytometry --name "T细胞" --limit 10
-python scripts/medai_client.py nsfc_budget --project-type "面上项目" --total-wan 47 --content "小鼠炎症模型、细胞实验、流式细胞术和Western blot"
-python scripts/medai_client.py sequence_convert --sequence ATGCCGTTA
-python scripts/medai_client.py reagent_calc --stock 100 --final 1 --volume 10
-python scripts/medai_client.py agent_prompt --feature project_design --inputs-json '{"field":"肿瘤免疫","keywords":"巨噬细胞极化 炎症通路","count":"3"}'
-python scripts/medai_client.py drawing_quota --type hypothesis --count 1
-python scripts/medai_client.py image_generate --type hypothesis --prompt "circRNA通过miRNA调控PTEN通路的结直肠癌机制"
-```
+## Module Routing
 
-## Tool Selection
+- Gene/protein, pathway, interaction, drug target, or resistance database query: `references/modules/bio-db-query/SKILL.md`
+- NSFC budget DOCX/XLSX generation and consistency checking: `references/modules/nsfc-budget-generator/SKILL.md`
+- Project title, abstract, and keyword generation from proposal text: `references/modules/project-title-abstract-keywords/skill.md`
+- Medical paper drafting from numbered result figures: `references/modules/medical-paper-writer/SKILL.md`
+- Scientific data analysis, plotting, and figure organization: `references/modules/sci-plot-organize/SKILL.md`
+- Pathology or TEM image analysis and reporting: `references/modules/medical-pathology-analysis/SKILL.md`
+- Grant or keti template-aware writing and document assembly: `references/modules/keti-grant-writer/SKILL.md`
+- PubMed search, screening, Excel export, and nbib export: `references/modules/pubmed-literature-search/SKILL.md`
+- Open-access full-text PDF retrieval by topic, DOI, or PMID: `references/modules/literature-fulltext-finder/SKILL.md`
+- Manuscript or keti revision, reviewer-response drafting, and DOCX tracked-change workflows: `references/modules/manuscript-and-keti-revision/SKILL.md`
+- Chinese-to-English medical manuscript translation with citation and formatting preservation: `references/modules/translate-medical-manuscript/SKILL.md`
 
-- Use `knowledge_categories` before category-based browsing.
-- Use `knowledge_search` when the user asks for items from 通路与热点解析、流式细胞术全面指南、论文常用方法文献. Preserve returned `fields`; they mirror the original spreadsheets.
-- Use `nsfc_budget` for 国自然预算生成. It returns structured budget data and does not rely on website AI text generation.
-- Use `sequence_convert` for DNA/RNA forward, reverse, and reverse-complement conversion.
-- Use `reagent_calc` for C1V1=C2V2 dilution calculations.
-- Use `agent_prompt` for website text tools such as 课题设计、课题前期基础、国自然假说、省课题研究内容、摘要、SCI图题、Cover letter、实验方案设计. After retrieving the prompts, generate the answer yourself.
-- Use `drawing_quota` before any drawing request if the user asks about cost or remaining credits.
-- Use `image_generate` for 假说图生成、技术路线图、自定义出图. These calls are charged by the MedAI website according to the API Key owner's account rules.
-- Use `image_edit` for AI图像编辑. The input image must be a `data:image/...;base64,...` URL. This call is charged as `image-edit`.
+Read `references/modules/module_index.md` for the complete module inventory and extension pattern.
 
-## Dataset IDs
+## Extension Pattern
 
-- `pathway_hotspots`: 通路与热点解析
-- `flow_cytometry`: 流式细胞术全面指南
-- `paper_methods`: 论文常用方法文献
+When adding a new bundled capability later:
 
-## Text-Generation Rule
+1. Add a self-contained folder under `references/modules/<module-slug>/`.
+2. Keep the module's original entry instructions and scripts inside that folder.
+3. Update `references/modules/module_index.md`.
+4. Add one routing bullet to this `SKILL.md`.
 
-When a user asks for a MedAI text tool, do this:
-
-1. Call `agent_prompt` for the matching feature.
-2. Use the returned `system_prompt` and `user_prompt` as guidance.
-3. Produce the final content with the current agent model.
-4. State that the MedAI website text AI was not used.
-
-## Drawing Billing Rule
-
-For drawing features, do not use the agent's own image model and do not call any unmetered image endpoint. Always call `image_generate` or `image_edit` through this skill so MedAI Pro can apply the website's free-trial and draw-credit rules to the API Key owner's account. If image generation fails, the website API returns the reserved credit automatically.
-
-Read `references/api.md` if you need request/response details or feature IDs.

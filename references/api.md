@@ -1,4 +1,4 @@
-# MedAI Pro API Reference
+# Med Science Skill API Reference
 
 Gateway endpoint: `https://web.anernor.com/server/api_agent_gateway.php`
 

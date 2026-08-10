@@ -1,0 +1,339 @@
+{
+  "_meta": {
+    "version": "4.1",
+    "description": "Intent routing rules for QueryOrchestrator. Each intent maps keywords to databases and analysis modes.",
+    "last_updated": "2025-03"
+  },
+
+  "priority_tiers": {
+    "P0": {
+      "description": "Core databases — always fast (<5s). Run first.",
+      "timeout_seconds": 5,
+      "databases": ["ncbi_gene", "uniprot", "ensembl"]
+    },
+    "P1": {
+      "description": "Important databases — usually fast (<10s). Run in parallel with P0.",
+      "timeout_seconds": 10,
+      "databases": ["gtex", "string_interactions", "kegg", "opentargets_diseases", "clinvar", "chembl", "pdb"]
+    },
+    "P2": {
+      "description": "Supplementary databases (<20s). Run after P0/P1 if relevant.",
+      "timeout_seconds": 20,
+      "databases": ["alphafold", "reactome", "gprofiler_enrichment", "gnomad", "gwas_catalog",
+                    "disgenet", "mirdb", "mirtarbase", "cpg_islands", "phosphositeplus",
+                    "dbptm", "rmbase", "m6a_atlas", "sirna_design", "primer_design", "geo"]
+    },
+    "P3": {
+      "description": "Optional/slow databases (>20s). Only run when explicitly needed.",
+      "timeout_seconds": 30,
+      "databases": ["encori_mirna_target", "encori_cerna", "encori_rbp",
+                    "circbase", "circfunbase", "circrnadisease",
+                    "lncrnadisease", "lnc2cancer", "postar3", "rnadisease",
+                    "timer2", "tisidb", "immport", "hmdb", "pharmgkb", "ttd",
+                    "omim", "drugbank_open", "string_network",
+                    "orf_peptide", "protein_advanced", "ptm_advanced",
+                    "pubchem", "herb_api", "iedb", "glyconnect", "glygen",
+                    "iptmnet", "phosphoelm", "netphos", "depod", "peptide_atlas"]
+    }
+  },
+
+  "fast_mode": {
+    "description": "fast_mode=True: only P0+P1 databases, target <15s wall-clock",
+    "max_tier": "P1",
+    "target_seconds": 15
+  },
+
+  "intents": {
+    "basic_info": {
+      "description": "基因基本信息、蛋白质特征",
+      "keywords_zh": ["基本信息", "基因功能", "蛋白质功能", "基因介绍", "基因概述"],
+      "keywords_en": ["basic info", "gene function", "protein function", "overview"],
+      "required_dbs": ["ncbi_gene", "uniprot", "ensembl"],
+      "optional_dbs": ["pdb", "alphafold"],
+      "mode": "quick"
+    },
+    "structure": {
+      "description": "蛋白质三维结构与结构域",
+      "keywords_zh": ["结构", "三维", "晶体", "折叠", "结构域", "活性位点"],
+      "keywords_en": ["structure", "3d", "crystal", "fold", "domain", "active site", "pdb", "alphafold"],
+      "required_dbs": ["ncbi_gene", "uniprot", "pdb", "alphafold"],
+      "optional_dbs": ["interpro", "pfam", "cath_scop"],
+      "mode": "protein"
+    },
+    "expression": {
+      "description": "基因/蛋白质表达谱",
+      "keywords_zh": ["表达谱", "组织表达", "细胞表达", "表达量", "转录组"],
+      "keywords_en": ["expression", "gtex", "tissue", "rna-seq", "transcriptome", "tpm", "fpkm"],
+      "required_dbs": ["ncbi_gene", "uniprot", "gtex"],
+      "optional_dbs": ["geo", "string_interactions"],
+      "mode": "quick"
+    },
+    "interaction": {
+      "description": "蛋白质互作网络",
+      "keywords_zh": ["互作", "蛋白互作", "相互作用", "互作网络", "ppi"],
+      "keywords_en": ["interaction", "ppi", "protein-protein", "string", "network", "interactome"],
+      "required_dbs": ["ncbi_gene", "uniprot", "string_interactions"],
+      "optional_dbs": ["string_network", "kegg", "reactome"],
+      "mode": "quick"
+    },
+    "pathway": {
+      "description": "通路富集分析",
+      "keywords_zh": ["通路", "信号通路", "富集", "pathway", "kegg", "reactome"],
+      "keywords_en": ["pathway", "enrichment", "kegg", "reactome", "signaling", "go term"],
+      "required_dbs": ["ncbi_gene", "uniprot", "kegg", "reactome"],
+      "optional_dbs": ["gprofiler_enrichment", "string_interactions"],
+      "mode": "comprehensive"
+    },
+    "disease": {
+      "description": "疾病关联分析",
+      "keywords_zh": ["疾病关联", "遗传病", "疾病", "表型", "综合征"],
+      "keywords_en": ["disease", "disorder", "phenotype", "syndrome", "omim", "disgenet"],
+      "required_dbs": ["ncbi_gene", "uniprot", "opentargets_diseases", "disgenet"],
+      "optional_dbs": ["clinvar", "gwas_catalog", "omim"],
+      "mode": "variant"
+    },
+    "drug_target": {
+      "description": "药物靶点与成药性分析",
+      "keywords_zh": ["药物靶点", "靶向药", "成药", "靶点", "药物发现"],
+      "keywords_en": ["drug target", "druggability", "drug discovery", "targeted therapy", "inhibitor"],
+      "required_dbs": ["ncbi_gene", "uniprot", "chembl", "opentargets_diseases"],
+      "optional_dbs": ["pubchem", "drugbank_open", "ttd", "pharmgkb", "kegg"],
+      "mode": "drug_target"
+    },
+    "drug_resistance": {
+      "description": "耐药机制分析",
+      "keywords_zh": ["耐药", "抗药", "耐药机制", "药物抵抗"],
+      "keywords_en": ["drug resistance", "resistance", "refractory", "acquired resistance"],
+      "required_dbs": ["ncbi_gene", "uniprot", "chembl", "pharmgkb"],
+      "optional_dbs": ["clinvar", "opentargets_diseases", "ttd", "gwas_catalog"],
+      "mode": "drug_target"
+    },
+    "variant": {
+      "description": "遗传变异与突变分析",
+      "keywords_zh": ["变异", "突变", "snp", "致病变异", "遗传变异"],
+      "keywords_en": ["variant", "mutation", "snp", "pathogenic", "clinvar", "gnomad"],
+      "required_dbs": ["ncbi_gene", "uniprot", "clinvar", "gnomad"],
+      "optional_dbs": ["gwas_catalog", "opentargets_diseases", "disgenet"],
+      "mode": "variant"
+    },
+    "gwas": {
+      "description": "GWAS关联分析",
+      "keywords_zh": ["gwas", "全基因组关联", "位点关联", "关联分析"],
+      "keywords_en": ["gwas", "genome-wide association", "snp association", "locus"],
+      "required_dbs": ["ncbi_gene", "uniprot", "gwas_catalog"],
+      "optional_dbs": ["clinvar", "opentargets_diseases", "disgenet"],
+      "mode": "variant"
+    },
+    "ptm": {
+      "description": "翻译后修饰分析",
+      "keywords_zh": ["翻译后修饰", "ptm", "泛素化", "乙酰化", "sumo化", "修饰"],
+      "keywords_en": ["ptm", "post-translational", "ubiquitination", "acetylation", "sumoylation"],
+      "required_dbs": ["ncbi_gene", "uniprot", "phosphositeplus", "dbptm"],
+      "optional_dbs": ["iptmnet", "phosphoelm", "string_interactions"],
+      "mode": "ptm_advanced"
+    },
+    "glycosylation": {
+      "description": "糖基化修饰分析",
+      "keywords_zh": ["糖基化", "n-糖基化", "o-糖基化", "糖链"],
+      "keywords_en": ["glycosylation", "glycan", "n-linked", "o-linked", "glycoprotein"],
+      "required_dbs": ["ncbi_gene", "uniprot", "glyconnect", "glygen"],
+      "optional_dbs": ["phosphositeplus"],
+      "mode": "ptm_advanced"
+    },
+    "phosphorylation": {
+      "description": "磷酸化位点分析",
+      "keywords_zh": ["磷酸化", "激酶", "磷酸化位点", "激酶底物"],
+      "keywords_en": ["phosphorylation", "kinase", "phosphosite", "netphos", "phosphatase"],
+      "required_dbs": ["ncbi_gene", "uniprot", "phosphositeplus", "netphos"],
+      "optional_dbs": ["phosphoelm", "depod", "iptmnet"],
+      "mode": "ptm_advanced"
+    },
+    "rna_modification": {
+      "description": "RNA修饰（m6A等）分析",
+      "keywords_zh": ["m6a", "rna修饰", "表观转录", "甲基化修饰", "rmbase"],
+      "keywords_en": ["m6a", "rna modification", "epitranscriptomics", "rmbase", "mettl3"],
+      "required_dbs": ["ncbi_gene", "uniprot", "rmbase", "m6a_atlas"],
+      "optional_dbs": ["encori_mirna_target"],
+      "mode": "ncrna"
+    },
+    "mirna": {
+      "description": "miRNA靶向调控分析",
+      "keywords_zh": ["mirna", "微小rna", "mirdb", "mirtarbase", "mirna靶基因"],
+      "keywords_en": ["mirna", "microrna", "mirdb", "mirtarbase", "mirna target"],
+      "required_dbs": ["ncbi_gene", "uniprot", "mirdb", "mirtarbase"],
+      "optional_dbs": ["encori_mirna_target", "encori_cerna"],
+      "mode": "mirna"
+    },
+    "cerna_lncrna": {
+      "description": "ceRNA/lncRNA调控网络",
+      "keywords_zh": ["cerna", "lncrna", "长链非编码", "竞争性内源rna", "海绵"],
+      "keywords_en": ["cerna", "lncrna", "long non-coding", "competing endogenous", "sponge"],
+      "required_dbs": ["ncbi_gene", "uniprot", "encori_cerna", "lncrnadisease"],
+      "optional_dbs": ["lnc2cancer", "rnadisease", "encori_mirna_target"],
+      "mode": "ncrna"
+    },
+    "circrna": {
+      "description": "circRNA功能与疾病关联",
+      "keywords_zh": ["circrna", "环状rna", "circbase", "环形rna"],
+      "keywords_en": ["circrna", "circular rna", "circbase", "back-splice"],
+      "required_dbs": ["ncbi_gene", "uniprot", "circbase", "circrnadisease"],
+      "optional_dbs": ["circfunbase", "encori_cerna"],
+      "mode": "ncrna"
+    },
+    "rbp": {
+      "description": "RNA结合蛋白调控分析",
+      "keywords_zh": ["rbp", "rna结合蛋白", "clip", "postar", "rna结合"],
+      "keywords_en": ["rbp", "rna binding protein", "clip-seq", "postar", "rip-seq"],
+      "required_dbs": ["ncbi_gene", "uniprot", "encori_rbp", "postar3"],
+      "optional_dbs": ["encori_mirna_target"],
+      "mode": "ncrna"
+    },
+    "immune": {
+      "description": "肿瘤免疫微环境分析",
+      "keywords_zh": ["免疫浸润", "肿瘤免疫", "免疫微环境", "timer", "免疫细胞"],
+      "keywords_en": ["immune infiltration", "tumor immunity", "immune microenvironment", "timer", "tme"],
+      "required_dbs": ["ncbi_gene", "uniprot", "timer2", "opentargets_diseases"],
+      "optional_dbs": ["tisidb", "immport", "string_interactions"],
+      "mode": "immune"
+    },
+    "immunotherapy": {
+      "description": "免疫治疗靶点分析",
+      "keywords_zh": ["免疫治疗", "免疫检查点", "pd-l1", "pd-1", "ctla-4", "car-t"],
+      "keywords_en": ["immunotherapy", "checkpoint", "pd-l1", "pd-1", "ctla", "car-t", "immune therapy"],
+      "required_dbs": ["ncbi_gene", "uniprot", "timer2", "chembl", "opentargets_diseases"],
+      "optional_dbs": ["tisidb", "immport", "clinvar", "pharmgkb"],
+      "mode": "immune"
+    },
+    "biomarker": {
+      "description": "生物标志物分析",
+      "keywords_zh": ["生物标志物", "标志物", "诊断标志", "预后标志", "biomarker"],
+      "keywords_en": ["biomarker", "diagnostic marker", "prognostic marker", "clinical marker"],
+      "required_dbs": ["ncbi_gene", "uniprot", "gtex", "opentargets_diseases", "clinvar"],
+      "optional_dbs": ["gwas_catalog", "disgenet", "geo", "timer2"],
+      "mode": "comprehensive"
+    },
+    "tcm": {
+      "description": "中药网络药理学分析",
+      "keywords_zh": ["中药", "中医", "tcm", "草药", "网络药理学", "黄芪", "人参", "当归", "中药方剂"],
+      "keywords_en": ["tcm", "traditional chinese medicine", "herbal", "network pharmacology"],
+      "required_dbs": ["ncbi_gene", "uniprot", "herb_api", "kegg"],
+      "optional_dbs": ["chembl", "string_interactions", "opentargets_diseases"],
+      "mode": "tcm"
+    },
+    "sirna": {
+      "description": "siRNA设计",
+      "keywords_zh": ["sirna", "基因沉默", "knockdown", "rnai", "干扰rna"],
+      "keywords_en": ["sirna", "gene silencing", "knockdown", "rnai", "interference"],
+      "required_dbs": ["ncbi_gene", "uniprot", "sirna_design"],
+      "optional_dbs": ["mirdb", "mirtarbase"],
+      "mode": "quick"
+    },
+    "primer": {
+      "description": "引物设计",
+      "keywords_zh": ["引物", "primer", "pcr", "扩增", "引物设计"],
+      "keywords_en": ["primer", "pcr", "amplification", "primer design", "primer-blast"],
+      "required_dbs": ["ncbi_gene", "ensembl", "primer_design"],
+      "optional_dbs": [],
+      "mode": "quick"
+    },
+    "methylation": {
+      "description": "DNA甲基化与表观遗传分析",
+      "keywords_zh": ["甲基化", "cpg", "表观遗传", "dna甲基化", "启动子甲基化"],
+      "keywords_en": ["methylation", "cpg", "epigenetic", "dna methylation", "promoter methylation"],
+      "required_dbs": ["ncbi_gene", "uniprot", "cpg_islands"],
+      "optional_dbs": ["ensembl"],
+      "mode": "quick"
+    },
+    "metabolomics": {
+      "description": "代谢组学关联分析",
+      "keywords_zh": ["代谢", "代谢组", "代谢物", "hmdb", "代谢通路"],
+      "keywords_en": ["metabolomics", "metabolite", "hmdb", "metabolic pathway", "metabolism"],
+      "required_dbs": ["ncbi_gene", "uniprot", "hmdb", "kegg"],
+      "optional_dbs": ["reactome"],
+      "mode": "immune"
+    },
+    "pharmacogenomics": {
+      "description": "药物基因组学分析",
+      "keywords_zh": ["药物基因组", "pharmgkb", "药物反应", "个体化用药", "基因型-表型"],
+      "keywords_en": ["pharmacogenomics", "pharmgkb", "drug response", "personalized medicine"],
+      "required_dbs": ["ncbi_gene", "uniprot", "pharmgkb", "ttd"],
+      "optional_dbs": ["chembl", "clinvar", "opentargets_diseases"],
+      "mode": "drug_target"
+    },
+    "orf_peptide": {
+      "description": "ORF预测与肽段分析",
+      "keywords_zh": ["orf", "开放阅读框", "肽段", "peptide", "peptideatlas"],
+      "keywords_en": ["orf", "open reading frame", "peptide", "peptideatlas", "proteotypic"],
+      "required_dbs": ["ncbi_gene", "uniprot", "orf_peptide"],
+      "optional_dbs": ["peptide_atlas", "iedb"],
+      "mode": "orf"
+    },
+    "epitope": {
+      "description": "免疫表位与疫苗靶点分析",
+      "keywords_zh": ["表位", "抗原表位", "疫苗", "mhc", "iedb", "t细胞表位"],
+      "keywords_en": ["epitope", "antigen", "vaccine", "mhc", "iedb", "t cell epitope", "b cell epitope"],
+      "required_dbs": ["ncbi_gene", "uniprot", "iedb"],
+      "optional_dbs": ["orf_peptide", "timer2"],
+      "mode": "peptide"
+    },
+    "amp": {
+      "description": "抗菌肽分析",
+      "keywords_zh": ["抗菌肽", "amp", "抗微生物肽", "apd", "dbamp"],
+      "keywords_en": ["antimicrobial peptide", "amp", "apd", "dbamp", "camp"],
+      "required_dbs": ["ncbi_gene", "uniprot", "orf_peptide"],
+      "optional_dbs": [],
+      "mode": "peptide"
+    },
+    "disorder": {
+      "description": "蛋白质无序区域分析",
+      "keywords_zh": ["无序", "idr", "无序区域", "disprot", "mobidb", "内在无序"],
+      "keywords_en": ["disorder", "idr", "intrinsically disordered", "disprot", "mobidb"],
+      "required_dbs": ["ncbi_gene", "uniprot", "protein_advanced"],
+      "optional_dbs": [],
+      "mode": "protein"
+    },
+    "stability": {
+      "description": "蛋白质稳定性分析",
+      "keywords_zh": ["稳定性", "热稳定", "ddg", "protabank", "蛋白质稳定"],
+      "keywords_en": ["stability", "thermostability", "ddg", "protabank", "melting temperature"],
+      "required_dbs": ["ncbi_gene", "uniprot", "protein_advanced"],
+      "optional_dbs": ["pdb"],
+      "mode": "protein"
+    },
+    "comprehensive": {
+      "description": "全面综合分析",
+      "keywords_zh": ["综合", "全面", "全部", "完整分析", "系统分析"],
+      "keywords_en": ["comprehensive", "complete", "all", "full analysis", "systematic"],
+      "required_dbs": ["ncbi_gene", "uniprot", "ensembl", "pdb", "gtex",
+                       "string_interactions", "kegg", "opentargets_diseases",
+                       "clinvar", "chembl", "phosphositeplus"],
+      "optional_dbs": ["alphafold", "reactome", "gwas_catalog", "disgenet",
+                       "mirdb", "mirtarbase", "rmbase", "cpg_islands",
+                       "sirna_design", "primer_design"],
+      "mode": "comprehensive"
+    }
+  },
+
+  "routing_logic": {
+    "description": "How the orchestrator resolves multiple matched intents",
+    "rules": [
+      "If 0 intents matched → use 'comprehensive'",
+      "If 1 intent matched → confidence=0.9, use that intent's DBs",
+      "If 2-3 intents matched → confidence=0.75, merge all required+optional DBs",
+      "If >3 intents matched → confidence=0.6, merge but warn about broad query",
+      "LLM refinement triggered when confidence < llm_confidence_threshold (default 0.7)",
+      "Priority filter applied after DB list is built",
+      "P0 DBs always included regardless of filter"
+    ]
+  },
+
+  "cancer_type_hints": {
+    "description": "Cancer-type specific database recommendations",
+    "lung_cancer": ["timer2", "opentargets_diseases", "clinvar", "chembl"],
+    "breast_cancer": ["timer2", "opentargets_diseases", "clinvar", "chembl", "pharmgkb"],
+    "colorectal_cancer": ["timer2", "opentargets_diseases", "clinvar", "chembl"],
+    "liver_cancer": ["timer2", "opentargets_diseases", "clinvar"],
+    "leukemia": ["timer2", "opentargets_diseases", "clinvar", "chembl"],
+    "glioma": ["timer2", "opentargets_diseases", "clinvar"]
+  }
+}
