@@ -35,7 +35,7 @@ X-MedAI-API-ID: your_api_id
 X-MedAI-API-Key: your_api_key
 ```
 
-Read `references/api.md` for the full operation manual, including every website function, request JSON examples, Agent phrases, and drawing billing rules.
+Read `references/api.md` for the full API reference. A Word operation manual is included at `references/Med Science-skill-manual.docx`, with every website function, request JSON examples, Agent phrases, and drawing billing rules.
 
 ## Drawing Billing Rule
 
