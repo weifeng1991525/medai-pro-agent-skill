@@ -4,6 +4,8 @@ Med Science Skill is an integrated biomedical research skill for MedAI Pro websi
 
 It can help Agent platforms call MedAI Pro knowledge bases, NSFC budget generation, sequence conversion, reagent dilution calculation, prompt-template retrieval, and website-metered drawing tools. Text-writing tasks are completed by the Agent's own model; drawing tasks must use the MedAI Pro website API so the website account's free trial, paid credits, and usage records stay synchronized.
 
+MedAI Pro 网站：[https://web.anernor.com](https://web.anernor.com)
+
 ## Install
 
 Use the GitHub skill package in Codex, Trae, Qwen-compatible Agent environments, or other platforms that support skills/custom tools.
@@ -55,4 +57,3 @@ Example Agent phrase:
 作者联系请扫描下方二维码。
 
 ![作者微信二维码](assets/wechat-qr.jpg)
-
