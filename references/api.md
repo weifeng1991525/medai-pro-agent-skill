@@ -35,7 +35,7 @@ Parameters:
 
 - `dataset`: `pathway_hotspots`, `flow_cytometry`, or `paper_methods`.
 
-Returns categories/types/groups/samples from the source knowledge base.
+Returns categories/types/groups/samples from the source knowledge base. Category lists may contain objects such as `{"name":"程序性细胞死亡通路","count":11}`; pass either the full object or its `name` value to `knowledge_search`.
 
 ### knowledge_search
 
