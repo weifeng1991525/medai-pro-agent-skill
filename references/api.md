@@ -86,9 +86,43 @@ Parameters:
 
 Important: Use the current Agent model to generate text from these prompts. Do not call MedAI website text AI.
 
+### drawing_quota
+
+Parameters:
+
+- `type`: `hypothesis`, `roadmap`, `custom`, or `image-edit`.
+- `count`: optional, default `1`.
+
+Returns whether the API Key owner's account can perform the drawing call, current remaining draw credits, whether the one-time free trial for that drawing type is still available, and how many paid credits would be required.
+
+### image_generate
+
+Parameters:
+
+- `type`: `hypothesis`, `roadmap`, or `custom`.
+- `prompt`: required drawing content.
+- `count`: optional. For `custom`, 1-4 images per API call. For `hypothesis` and `roadmap`, the gateway uses 1.
+- `size`: optional, e.g. `2048x1536`, `1536x2048`, `1024x1024`.
+- `model`: optional, default website image model.
+- `prefix_prompt`: optional extra drawing instruction.
+
+Billing: The gateway reserves the website draw credit/free trial before calling the image provider, records successful usage, and refunds the reservation if generation fails.
+
+### image_edit
+
+Parameters:
+
+- `prompt`: required edit instruction.
+- `image`: required `data:image/...;base64,...` URL.
+- `mask`: optional `data:image/...;base64,...` URL.
+- `size` and `model`: optional.
+
+Billing: Charged as the website `image-edit` drawing type. Do not bypass this with an agent-side image model.
+
 ## Example User Phrases
 
 - “使用 MedAI Pro skill，查询通路与热点解析里程序性细胞死亡通路的全部条目。”
 - “使用 MedAI Pro skill，按名称搜索流式指南里的 T细胞 panel。”
 - “使用 MedAI Pro skill，为面上项目 47 万元生成国自然预算，研究内容是小鼠炎症模型和流式检测。”
 - “使用 MedAI Pro skill 获取课题设计提示词，然后你自己生成 3 个课题设计方案。”
+- “使用 MedAI Pro skill 先检查 hypothesis 绘图额度，然后按网站规则生成一张假说图。”

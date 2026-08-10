@@ -28,6 +28,8 @@ python scripts/medai_client.py nsfc_budget --project-type "面上项目" --total
 python scripts/medai_client.py sequence_convert --sequence ATGCCGTTA
 python scripts/medai_client.py reagent_calc --stock 100 --final 1 --volume 10
 python scripts/medai_client.py agent_prompt --feature project_design --inputs-json '{"field":"肿瘤免疫","keywords":"巨噬细胞极化 炎症通路","count":"3"}'
+python scripts/medai_client.py drawing_quota --type hypothesis --count 1
+python scripts/medai_client.py image_generate --type hypothesis --prompt "circRNA通过miRNA调控PTEN通路的结直肠癌机制"
 ```
 
 ## Tool Selection
@@ -38,6 +40,9 @@ python scripts/medai_client.py agent_prompt --feature project_design --inputs-js
 - Use `sequence_convert` for DNA/RNA forward, reverse, and reverse-complement conversion.
 - Use `reagent_calc` for C1V1=C2V2 dilution calculations.
 - Use `agent_prompt` for website text tools such as 课题设计、课题前期基础、国自然假说、省课题研究内容、摘要、SCI图题、Cover letter、实验方案设计. After retrieving the prompts, generate the answer yourself.
+- Use `drawing_quota` before any drawing request if the user asks about cost or remaining credits.
+- Use `image_generate` for 假说图生成、技术路线图、自定义出图. These calls are charged by the MedAI website according to the API Key owner's account rules.
+- Use `image_edit` for AI图像编辑. The input image must be a `data:image/...;base64,...` URL. This call is charged as `image-edit`.
 
 ## Dataset IDs
 
@@ -53,5 +58,9 @@ When a user asks for a MedAI text tool, do this:
 2. Use the returned `system_prompt` and `user_prompt` as guidance.
 3. Produce the final content with the current agent model.
 4. State that the MedAI website text AI was not used.
+
+## Drawing Billing Rule
+
+For drawing features, do not use the agent's own image model and do not call any unmetered image endpoint. Always call `image_generate` or `image_edit` through this skill so MedAI Pro can apply the website's free-trial and draw-credit rules to the API Key owner's account. If image generation fails, the website API returns the reserved credit automatically.
 
 Read `references/api.md` if you need request/response details or feature IDs.

@@ -110,6 +110,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     prompt.add_argument("--inputs-json", default="{}", help="JSON object used to fill the prompt template.")
 
+    quota = subparsers.add_parser("drawing_quota", help="Check drawing quota and charge requirement.")
+    quota.add_argument("--type", required=True, choices=["hypothesis", "roadmap", "custom", "image-edit"])
+    quota.add_argument("--count", type=int, default=1)
+
+    image_generate = subparsers.add_parser("image_generate", help="Generate an image through the charged website API.")
+    image_generate.add_argument("--type", required=True, choices=["hypothesis", "roadmap", "custom"])
+    image_generate.add_argument("--prompt", required=True)
+    image_generate.add_argument("--count", type=int, default=1)
+    image_generate.add_argument("--size", default="")
+    image_generate.add_argument("--model", default="")
+    image_generate.add_argument("--prefix-prompt", default="")
+
+    image_edit = subparsers.add_parser("image_edit", help="Edit an image through the charged website API.")
+    image_edit.add_argument("--prompt", required=True)
+    image_edit.add_argument("--image", required=True, help="Input image as a data:image/...;base64 URL.")
+    image_edit.add_argument("--mask", default="", help="Optional mask as a data:image/...;base64 URL.")
+    image_edit.add_argument("--size", default="")
+    image_edit.add_argument("--model", default="")
+
     raw = subparsers.add_parser("raw", help="Call an arbitrary gateway tool with JSON params.")
     raw.add_argument("--tool", required=True)
     raw.add_argument("--params-json", default="{}")
@@ -145,6 +164,26 @@ def command_to_request(args: argparse.Namespace) -> tuple[str, dict]:
         }
     if args.command == "agent_prompt":
         return "agent_prompt", {"feature": args.feature, "inputs": parse_json_object(args.inputs_json, "--inputs-json")}
+    if args.command == "drawing_quota":
+        return "drawing_quota", {"type": args.type, "count": args.count}
+    if args.command == "image_generate":
+        params = {"type": args.type, "prompt": args.prompt, "count": args.count}
+        if args.size:
+            params["size"] = args.size
+        if args.model:
+            params["model"] = args.model
+        if args.prefix_prompt:
+            params["prefix_prompt"] = args.prefix_prompt
+        return "image_generate", params
+    if args.command == "image_edit":
+        params = {"prompt": args.prompt, "image": args.image}
+        if args.mask:
+            params["mask"] = args.mask
+        if args.size:
+            params["size"] = args.size
+        if args.model:
+            params["model"] = args.model
+        return "image_edit", params
     if args.command == "raw":
         return args.tool, parse_json_object(args.params_json, "--params-json")
     raise SystemExit(f"Unsupported command: {args.command}")
