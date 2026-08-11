@@ -1,27 +1,25 @@
 # Med Science Skill API Manual
 
-## 1. First Configure Your Personal Account
+## 1. 先配置个人账号
 
-Before using the skill, open the MedAI Pro member center and create your own API ID and API Key.
+先登录 MedAI Pro 会员中心，创建你自己的 API ID 和 API Key。
 
-The Agent must use that personal API ID and API Key in every request. This is how MedAI Pro identifies the caller, reads the correct drawing quota, and records drawing usage against the correct account.
-
-PowerShell example:
+这组个人凭证必须由你自己的账号生成。网站会用它来识别调用者、读取对应绘图额度，并把绘图次数记到正确的会员账号上。
 
 ```powershell
 $env:MEDAI_API_ID="your_api_id"
 $env:MEDAI_API_KEY="your_api_key"
 ```
 
-Do not use another user's credentials, and do not paste the real key into public conversations.
+不要把真实密钥发到公开聊天里。
 
-## 2. Gateway
+## 2. 通用调用格式
 
 ```text
 POST https://web.anernor.com/server/api_agent_gateway.php
 ```
 
-Headers:
+请求头：
 
 ```text
 Content-Type: application/json
@@ -29,7 +27,7 @@ X-MedAI-API-ID: your_api_id
 X-MedAI-API-Key: your_api_key
 ```
 
-Request body:
+请求体：
 
 ```json
 {
@@ -38,177 +36,292 @@ Request body:
 }
 ```
 
-## 3. Qwen, Trae, Codex, and Other Agents
+## 3. Trae、千问、元宝、Codex、ChatGPT 怎么接
 
-普通千问网页聊天通常不能直接访问外部 HTTP API。如果 Agent 不能直接调用外部接口，请先在百炼智能体、自定义插件、MCP 服务或 HTTP 工具中配置上面的接口和请求头。
+### Trae
 
-配置完成后，先让 Agent 调用 `list_tools` 并返回原始 JSON，确认 API ID、API Key 和接口都可用。
-
-### Trae 里怎么填写 API
-
-如果你已经在 Trae 安装好 `Med Science-skill`，还需要在 Trae 的 Agent、工具或自定义 HTTP 接口配置里填写个人 API 凭证：
-
-1. 工具名称：`MedAI Pro`
-2. 请求方法：`POST`
-3. 请求地址：`https://web.anernor.com/server/api_agent_gateway.php`
-4. 请求头：
+1. 打开 Trae 左侧的 Agent 或智能体页面。
+2. 找到“工具”“MCP”“自定义工具”或“HTTP 工具”。
+3. 新建一个 HTTP 工具，工具名可填 `MedAI Pro`。
+4. 请求方法选 `POST`。
+5. 请求地址填 `https://web.anernor.com/server/api_agent_gateway.php`。
+6. 请求头填三项：
    - `Content-Type: application/json`
-   - `X-MedAI-API-ID: 填会员中心生成的 API ID`
-   - `X-MedAI-API-Key: 填会员中心生成的 API Key`
-5. 测试请求体：
+   - `X-MedAI-API-ID: 你的 API ID`
+   - `X-MedAI-API-Key: 你的 API Key`
+7. 请求体先填 `{"tool":"list_tools","params":{}}`。
+8. 测试通过后，再调用具体功能。
+
+### 千问
+
+1. 不要只在普通聊天页使用，普通聊天页一般不能直连外部 API。
+2. 打开智能体、工作流、插件、百炼或自定义工具页面。
+3. 新建一个 HTTP 工具或 MCP 工具。
+4. 填入同样的请求地址和请求头。
+5. 先测试 `list_tools`，再调用具体功能。
+
+### 元宝
+
+1. 打开元宝里的智能体、工具或插件配置页面。
+2. 新建 HTTP 工具或 MCP 工具。
+3. 填入同样的请求地址和请求头。
+4. 先测试 `list_tools`。
+5. 绘图时先查 `drawing_quota`，再调用 `image_generate` 或 `image_edit`。
+
+### Codex
+
+1. 在 Codex 里安装 `Med Science-skill`。
+2. 先设置环境变量 `MEDAI_API_ID` 和 `MEDAI_API_KEY`。
+3. 如果用脚本或外部工具调用，仍然使用同一个接口地址和请求头。
+4. 文本由 Codex 自己生成，绘图必须走网站 API。
+
+### ChatGPT
+
+1. 打开 ChatGPT 的 `Create` 或 `GPTs` 页面。
+2. 进入 `Configure`。
+3. 在 `Actions` 里粘贴 OpenAPI schema。
+4. Authentication 选择 `API Key`。
+5. 填入 API Key 相关信息后保存。
+6. 先测试 `list_tools`，再调用其他功能。
+
+## 4. 网站全部功能总表
+
+### A. 知识库和检索
+
+#### 1) 列出全部可调用功能
+
+- 中文标题：功能总览
+- 工具：`list_tools`
+- 对 Agent 说：`请使用 $med-science-skill，先调用 list_tools 查看网站全部可用功能。`
 
 ```json
 {"tool":"list_tools","params":{}}
 ```
 
-如果测试成功，再让 Trae 按具体任务调用对应工具。绘图时要先调用 `drawing_quota`，再调用 `image_generate` 或 `image_edit`。
+#### 2) 通路与热点解析 - 分类列表
 
-可以直接对 Trae 说：
-
-```text
-请使用我配置好的 MedAI Pro API，先用我的个人 API ID 和 API Key 调用 list_tools 测试；需要画图时先调用 drawing_quota 检查额度，再调用 image_generate 或 image_edit，不要使用 Trae 自带生图。
-```
-
-可直接对支持技能包的 Agent 说：
-
-```text
-请使用 $med-science-skill，并使用我在 MedAI Pro 会员中心生成的个人 API ID 和 API Key 调用网站功能。文字内容由你自己的模型生成；绘图必须调用网站 API。
-```
-
-## 4. Available Tools
-
-### list_tools
-
-查看当前支持的所有网站工具。
-
-```json
-{"tool":"list_tools","params":{}}
-```
-
-### knowledge_categories
-
-查看知识库分类。`dataset` 可填写：
-
-- `pathway_hotspots`: 通路与热点解析
-- `flow_cytometry`: 流式细胞术全面指南
-- `paper_methods`: 论文常用方法文献
+- 中文标题：通路与热点解析分类
+- 工具：`knowledge_categories`
+- 数据集：`pathway_hotspots`
+- 对 Agent 说：`请使用 $med-science-skill，先调用通路与热点解析的分类列表。`
 
 ```json
 {"tool":"knowledge_categories","params":{"dataset":"pathway_hotspots"}}
 ```
 
-### knowledge_search
+#### 3) 通路与热点解析 - 分类检索
 
-按分类或名称查询知识库，返回结果中的 `records[].fields` 会保留表格字段。
-
-参数：
-
-- `dataset`: 必填，填写知识库名称。
-- `category`: 按分类查询时填写精确分类。
-- `type` 或 `group`: 可选，填写类型或分组。
-- `name` 或 `keyword`: 按名称列搜索。
-- `limit`: 可选，范围 1-100。
-
-示例：
+- 中文标题：通路与热点解析
+- 工具：`knowledge_search`
+- 数据集：`pathway_hotspots`
+- 说明：按分类或名称搜索，`name` / `keyword` 查名称列。
+- 对 Agent 说：`请使用 $med-science-skill，查询通路与热点解析中“程序性细胞死亡通路”的全部结果。`
 
 ```json
 {"tool":"knowledge_search","params":{"dataset":"pathway_hotspots","category":"程序性细胞死亡通路","limit":50}}
 ```
 
+#### 4) 流式细胞术全面指南 - 分类列表
+
+- 中文标题：流式细胞术全面指南分类
+- 工具：`knowledge_categories`
+- 数据集：`flow_cytometry`
+- 对 Agent 说：`请使用 $med-science-skill，先调用流式细胞术全面指南的分类列表。`
+
 ```json
-{"tool":"knowledge_search","params":{"dataset":"flow_cytometry","category":"T细胞","limit":50}}
+{"tool":"knowledge_categories","params":{"dataset":"flow_cytometry"}}
 ```
+
+#### 5) 流式细胞术全面指南 - 分类检索
+
+- 中文标题：流式细胞术全面指南
+- 工具：`knowledge_search`
+- 数据集：`flow_cytometry`
+- 说明：按分类或名称搜索，`name` / `keyword` 查名称列。
+- 对 Agent 说：`请使用 $med-science-skill，查询流式细胞术全面指南中“T细胞Panel”的全部结果。`
+
+```json
+{"tool":"knowledge_search","params":{"dataset":"flow_cytometry","category":"T细胞Panel","limit":50}}
+```
+
+#### 6) 论文常用方法文献 - 分类列表
+
+- 中文标题：论文常用方法文献分类
+- 工具：`knowledge_categories`
+- 数据集：`paper_methods`
+- 对 Agent 说：`请使用 $med-science-skill，先调用论文常用方法文献的分类列表。`
+
+```json
+{"tool":"knowledge_categories","params":{"dataset":"paper_methods"}}
+```
+
+#### 7) 论文常用方法文献 - 名称检索
+
+- 中文标题：论文常用方法文献
+- 工具：`knowledge_search`
+- 数据集：`paper_methods`
+- 说明：按名称列关键词搜索。
+- 对 Agent 说：`请使用 $med-science-skill，在论文常用方法文献里按名称搜索“免疫组化”。`
 
 ```json
 {"tool":"knowledge_search","params":{"dataset":"paper_methods","name":"免疫组化","limit":20}}
 ```
 
-### nsfc_budget
+### B. 文字模板功能（agent_prompt）
 
-生成结构化的国自然预算数据。
+这些功能是“先取模板，再由 Agent 自己生成正文”。
+
+#### 8) 课题设计
+
+- `feature`: `project_design`
+- 对 Agent 说：`请使用 $med-science-skill，先获取课题设计提示词模板，再用你自己的模型生成正文。`
+
+#### 9) 课题前期基础
+
+- `feature`: `project_prework`
+- 对 Agent 说：`请使用 $med-science-skill，先获取课题前期基础提示词模板。`
+
+#### 10) 国自然假说
+
+- `feature`: `hypothesis_nsfc`
+- 对 Agent 说：`请使用 $med-science-skill，先获取国自然假说提示词模板。`
+
+#### 11) 省课题假说
+
+- `feature`: `hypothesis_province`
+- 对 Agent 说：`请使用 $med-science-skill，先获取省课题假说提示词模板。`
+
+#### 12) 摘要生成
+
+- `feature`: `abstract`
+- 对 Agent 说：`请使用 $med-science-skill，先获取摘要生成提示词模板。`
+
+#### 13) SCI 图题设计
+
+- `feature`: `sci_figure_title`
+- 对 Agent 说：`请使用 $med-science-skill，先获取 SCI 图题设计提示词模板。`
+
+#### 14) SCI 投稿信
+
+- `feature`: `cover_letter`
+- 对 Agent 说：`请使用 $med-science-skill，先获取 SCI 投稿信提示词模板。`
+
+#### 15) 实验方案设计
+
+- `feature`: `experiment_design`
+- 对 Agent 说：`请使用 $med-science-skill，先获取实验方案设计提示词模板。`
+
+### C. 其他工具功能
+
+#### 16) 国自然预算生成
+
+- 工具：`nsfc_budget`
+- 对 Agent 说：`请使用 $med-science-skill，调用国自然预算生成，按项目类型、总预算和研究内容生成预算表。`
 
 ```json
-{
-  "tool": "nsfc_budget",
-  "params": {
-    "project_type": "面上项目",
-    "total_wan": 47,
-    "content": "小鼠模型、流式检测、Western blot、免疫组化"
-  }
-}
+{"tool":"nsfc_budget","params":{"project_type":"面上项目","total_wan":47,"content":"小鼠模型、流式检测、Western blot、免疫组化"}}
 ```
 
-### sequence_convert
+#### 17) 序列转换
 
-进行 DNA/RNA 序列方向转换。
+- 工具：`sequence_convert`
+- 对 Agent 说：`请使用 $med-science-skill，调用序列转换，把这段 DNA 序列转换为反向互补序列。`
 
 ```json
 {"tool":"sequence_convert","params":{"sequence":"ATGCCGTTA"}}
 ```
 
-### reagent_calc
+#### 18) 试剂稀释计算
 
-按 C1V1=C2V2 计算试剂稀释。
+- 工具：`reagent_calc`
+- 对 Agent 说：`请使用 $med-science-skill，调用试剂稀释计算，按 C1V1=C2V2 计算稀释体积。`
 
 ```json
 {"tool":"reagent_calc","params":{"stock_concentration":100,"final_concentration":1,"final_volume":10}}
 ```
 
-### agent_prompt
+### D. 绘图功能
 
-获取网站提供的文字功能提示词模板。最终文字由当前 Agent 自己生成。
+#### 19) 绘图额度检查
 
-```json
-{"tool":"agent_prompt","params":{"feature":"project_design","inputs":{"field":"肿瘤免疫","keywords":"TIP60 H3K27ac GPX4 铁死亡","count":"3"}}}
-```
-
-## 5. Drawing Workflow
-
-绘图包括假说图、技术路线图、普通科研图和图片编辑。使用这些功能时，必须先配置个人 API ID/API Key，再按以下顺序调用：
-
-1. `drawing_quota`
-2. `image_generate` 或 `image_edit`
-
-成功出图后，网站会按照当前 API ID/API Key 对应账号的免费体验次数或绘图次数记录使用情况。网页、直接 API 调用和技能包调用使用同一套账号额度。
-
-不要让 Agent 使用自己的 AI 生图替代网站绘图。
-
-### drawing_quota
+- 工具：`drawing_quota`
+- 对 Agent 说：`请使用 $med-science-skill，先调用绘图额度检查，查看当前账号是否还能画图。`
 
 ```json
 {"tool":"drawing_quota","params":{"type":"hypothesis","count":1}}
 ```
 
-绘图类型：
+#### 20) 假说图生成
 
-- `hypothesis`: 假说图
-- `roadmap`: 技术路线图
-- `custom`: 自定义科研图
-- `image-edit`: 图片编辑
+- 工具：`image_generate`
+- 类型：`hypothesis`
+- 对 Agent 说：`请使用 $med-science-skill，先调用绘图额度检查，再生成假说图，不要使用你自己的 AI 生图。`
 
-### image_generate
+```json
+{"tool":"drawing_quota","params":{"type":"hypothesis","count":1}}
+```
 
 ```json
 {"tool":"image_generate","params":{"type":"hypothesis","prompt":"画一张TIP60通过H3K27乙酰化调控GPX4并影响铁死亡的科研假说图","count":1}}
 ```
 
-对 Agent 的准确说法：
+#### 21) 技术路线图生成
 
-```text
-请使用 $med-science-skill，先使用我个人账号的 API ID 和 API Key 调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用 Agent 自带生图。
+- 工具：`image_generate`
+- 类型：`roadmap`
+- 对 Agent 说：`请使用 $med-science-skill，先调用绘图额度检查，再生成技术路线图。`
+
+```json
+{"tool":"drawing_quota","params":{"type":"roadmap","count":1}}
 ```
 
-### image_edit
+```json
+{"tool":"image_generate","params":{"type":"roadmap","prompt":"根据研究内容生成国自然技术路线图","count":1}}
+```
 
-`image` 需要填写 `data:image/...;base64,...` 格式的图片数据。
+#### 22) 自定义出图
+
+- 工具：`image_generate`
+- 类型：`custom`
+- 对 Agent 说：`请使用 $med-science-skill，先检查自定义出图额度，再生成指定数量的科研图。`
+
+```json
+{"tool":"drawing_quota","params":{"type":"custom","count":2}}
+```
+
+```json
+{"tool":"image_generate","params":{"type":"custom","prompt":"生成两张医学科研机制示意图","count":2}}
+```
+
+#### 23) 图片编辑
+
+- 工具：`image_edit`
+- 类型：`image-edit`
+- 对 Agent 说：`请使用 $med-science-skill，先检查图片编辑额度，再调用图片编辑优化上传图片。`
+
+```json
+{"tool":"drawing_quota","params":{"type":"image-edit","count":1}}
+```
 
 ```json
 {"tool":"image_edit","params":{"prompt":"优化为医学科研机制图风格","image":"data:image/png;base64,..."}}
 ```
 
-## 6. Troubleshooting
+## 5. 使用规则
 
-- 返回未授权：检查 API ID、API Key 是否来自当前会员账号，且请求头名称是否正确。
-- 查不到绘图额度：先确认已经在会员中心创建 API ID/API Key，并且 Agent 实际使用的是这组凭证。
-- 绘图失败：保留接口返回信息，不要自行改用 Agent 生图；确认额度后再重试。
-- 文字功能：网站返回提示词或结构化资料，最终文字由 Agent 自己的模型完成。
+- 文字类内容由 Agent 自己的模型生成。
+- 绘图必须先查 `drawing_quota`，再调用 `image_generate` 或 `image_edit`。
+- 网页、API、技能包共用同一会员账号额度。
+- 如果调用失败，先确认 API ID / API Key 是否是你自己的账号。
+
+## 6. 直接可复制的说法
+
+- `请使用 $med-science-skill，先调用 list_tools。`
+- `请使用 $med-science-skill，调用通路与热点解析中“程序性细胞死亡通路”的全部结果。`
+- `请使用 $med-science-skill，查询流式细胞术全面指南中“T细胞Panel”的全部结果。`
+- `请使用 $med-science-skill，在论文常用方法文献里按名称搜索“免疫组化”。`
+- `请使用 $med-science-skill，先调用 drawing_quota，再生成假说图。`
+
+## 7. 联系
+
+交流找韦峰，微信：29152039
