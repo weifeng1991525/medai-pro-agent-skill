@@ -82,6 +82,7 @@ def build_manual():
         return p
 
     def feature(title, usage, call):
+        call = call.replace("请使用 $med-science-skill，", "请调用 MCP/API 工具，")
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(4)
         r = p.add_run(title + "：")
@@ -110,9 +111,29 @@ def build_manual():
     para("第一次测试时，先让 Agent 调用功能总览：")
     code('{"tool":"list_tools","params":{}}')
 
-    para("二、Trae 的 MCP 手动配置这样填", style="Heading 1")
-    bullet("先下载技能包并解压。建议解压到 D:\\Med Science-skill，解压后确认下面这个文件存在：D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py。")
-    bullet("打开你截图里的 Trae MCP 手动配置框，删除示例内容，直接粘贴下面这段 JSON。")
+    para("二、TraeWork 网页版 MCP 这样填", style="Heading 1")
+    bullet("你截图里是 TraeWork 网页版，不能读取你电脑 D 盘里的本地 Python 文件，所以不要填 D:\\...\\medai_mcp_server.py。")
+    bullet("打开 Trae 的 MCP 手动配置框，删除示例内容，直接粘贴下面这段 NPX 配置。")
+    code('''{
+  "mcpServers": {
+    "med-science-skill": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:weifeng1991525/medai-pro-agent-skill"
+      ],
+      "env": {
+        "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
+        "MEDAI_API_KEY": "替换成你在会员中心生成的 API Key",
+        "MEDAI_BASE_URL": "https://web.anernor.com"
+      }
+    }
+  }
+}''')
+    para("必须替换两处：")
+    bullet("把 MEDAI_API_ID 改成会员中心生成的 API ID。")
+    bullet("把 MEDAI_API_KEY 改成会员中心生成的 API Key。")
+    para("如果你使用的是 Trae 桌面版，并且它能读取本机文件，也可以使用本地 Python 配置。此时才需要填写你电脑上的真实脚本路径：")
     code('''{
   "mcpServers": {
     "med-science-skill": {
@@ -128,15 +149,10 @@ def build_manual():
     }
   }
 }''')
-    para("必须替换三处：")
-    bullet("把 args 里的脚本路径改成你自己电脑上 medai_mcp_server.py 的真实路径。")
-    bullet("把 MEDAI_API_ID 改成会员中心生成的 API ID。")
-    bullet("把 MEDAI_API_KEY 改成会员中心生成的 API Key。")
-    para("如果 Trae 提示找不到 python，就把 command 改成本机 python.exe 的完整路径，例如：")
-    code('"command": "C:\\\\Users\\\\你的用户名\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe"')
     para("配置成功后，在 Trae 对话里可以这样说：")
-    code("请使用 med-science-skill，先调用 list_tools 查看可用功能。")
-    code("请使用 med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用 Trae 自带 AI 生图。")
+    code("请调用 MCP 工具 list_tools，查看 MedAI Pro 可用功能。")
+    code("请先调用 MCP 工具 drawing_quota 检查 hypothesis 绘图额度，再调用 image_generate 生成假说图，不要使用 Trae 自带 AI 生图。")
+    para("注意：在 Trae 里不要说“使用 med-science-skill 技能”。Trae 会把它当成平台内置技能名去找，所以会出现“不在当前可用的技能列表中”。")
 
     para("三、其他平台怎么接", style="Heading 1")
     bullet("能填写 MCP 配置的平台：优先使用上面的 mcpServers 配置，只需要把脚本路径、API ID、API Key 换成自己的。")
@@ -166,7 +182,7 @@ def build_manual():
     bullet("成功出图后，网站会按当前账号的免费体验或剩余绘图次数同步扣减。")
     bullet("让 Agent 画图时，请明确要求使用 MedAI Pro 网站绘图，不要使用 Agent 自带生图。")
     para("常用说法：")
-    code("请使用 $med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用你自己的 AI 生图。")
+    code("请调用 MCP/API 工具 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用平台自带 AI 生图。")
 
     para("六、网站功能调用速查", style="Heading 1")
     para("下面每一项都可以直接复制“调用”这句话给 Agent。需要精准控制参数时，再补充工具名和 JSON。")

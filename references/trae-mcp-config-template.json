@@ -1,9 +1,10 @@
 {
   "mcpServers": {
     "med-science-skill": {
-      "command": "python",
+      "command": "npx",
       "args": [
-        "D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py"
+        "-y",
+        "github:weifeng1991525/medai-pro-agent-skill"
       ],
       "env": {
         "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",

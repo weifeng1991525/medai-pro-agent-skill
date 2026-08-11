@@ -34,23 +34,18 @@ X-MedAI-API-Key: your_api_key
 {"tool":"list_tools","params":{}}
 ```
 
-## Trae MCP 手动配置
+## TraeWork 网页版 MCP 配置
 
-下载并解压技能包，建议放到 `D:\Med Science-skill`。确认这个文件存在：
-
-```text
-D:\Med Science-skill\med-science-skill\scripts\medai_mcp_server.py
-```
-
-在 Trae 的 MCP 手动配置框粘贴：
+TraeWork 网页版不能读取你电脑 `D:\...` 里的本地 Python 文件，所以不要填本地脚本路径。在 Trae 的 MCP 手动配置框粘贴：
 
 ```json
 {
   "mcpServers": {
     "med-science-skill": {
-      "command": "python",
+      "command": "npx",
       "args": [
-        "D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py"
+        "-y",
+        "github:weifeng1991525/medai-pro-agent-skill"
       ],
       "env": {
         "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
@@ -62,7 +57,9 @@ D:\Med Science-skill\med-science-skill\scripts\medai_mcp_server.py
 }
 ```
 
-如果 Trae 提示找不到 `python`，把 `command` 改成本机 `python.exe` 的完整路径。
+配置成功后，在 Trae 里不要说“使用 med-science-skill 技能”，而是说“调用 MCP 工具 list_tools / drawing_quota / image_generate”。否则 Trae 会去自己的技能列表里找 `med-science-skill`，从而提示找不到。
+
+Trae 桌面版如果支持读取本机文件，也可以使用本地 Python 配置，具体看 Word 手册。
 
 ## 其他平台
 
@@ -89,7 +86,7 @@ D:\Med Science-skill\med-science-skill\scripts\medai_mcp_server.py
 常用说法：
 
 ```text
-请使用 $med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用你自己的 AI 生图。
+请调用 MCP/API 工具 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用平台自带 AI 生图。
 ```
 
 ## 功能说明

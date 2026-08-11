@@ -1,0 +1,12 @@
+{
+  "name": "med-science-skill",
+  "version": "1.0.0",
+  "description": "MCP server and skill package for MedAI Pro website tools.",
+  "bin": {
+    "med-science-mcp": "scripts/medai_mcp_server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
