@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "med-science-skill": {
+      "command": "python",
+      "args": [
+        "D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py"
+      ],
+      "env": {
+        "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
+        "MEDAI_API_KEY": "替换成你在会员中心生成的 API Key",
+        "MEDAI_BASE_URL": "https://web.anernor.com"
+      }
+    }
+  }
+}

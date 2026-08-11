@@ -110,7 +110,48 @@ def build_manual():
     para("第一次测试时，先让 Agent 调用功能总览：")
     code('{"tool":"list_tools","params":{}}')
 
-    para("二、统一请求格式", style="Heading 1")
+    para("二、Trae 的 MCP 手动配置这样填", style="Heading 1")
+    bullet("先下载技能包并解压。建议解压到 D:\\Med Science-skill，解压后确认下面这个文件存在：D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py。")
+    bullet("打开你截图里的 Trae MCP 手动配置框，删除示例内容，直接粘贴下面这段 JSON。")
+    code('''{
+  "mcpServers": {
+    "med-science-skill": {
+      "command": "python",
+      "args": [
+        "D:\\\\Med Science-skill\\\\med-science-skill\\\\scripts\\\\medai_mcp_server.py"
+      ],
+      "env": {
+        "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
+        "MEDAI_API_KEY": "替换成你在会员中心生成的 API Key",
+        "MEDAI_BASE_URL": "https://web.anernor.com"
+      }
+    }
+  }
+}''')
+    para("必须替换三处：")
+    bullet("把 args 里的脚本路径改成你自己电脑上 medai_mcp_server.py 的真实路径。")
+    bullet("把 MEDAI_API_ID 改成会员中心生成的 API ID。")
+    bullet("把 MEDAI_API_KEY 改成会员中心生成的 API Key。")
+    para("如果 Trae 提示找不到 python，就把 command 改成本机 python.exe 的完整路径，例如：")
+    code('"command": "C:\\\\Users\\\\你的用户名\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe"')
+    para("配置成功后，在 Trae 对话里可以这样说：")
+    code("请使用 med-science-skill，先调用 list_tools 查看可用功能。")
+    code("请使用 med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用 Trae 自带 AI 生图。")
+
+    para("三、其他平台怎么接", style="Heading 1")
+    bullet("能填写 MCP 配置的平台：优先使用上面的 mcpServers 配置，只需要把脚本路径、API ID、API Key 换成自己的。")
+    bullet("不能运行本地技能包或 MCP 的平台：使用 HTTP API 或 OpenAPI。技能包里已放入 references\\openapi-schema.json，可复制到支持 OpenAPI 的智能体工具配置中。")
+    bullet("如果平台支持自定义请求头，填写 X-MedAI-API-ID 和 X-MedAI-API-Key。")
+    bullet("如果平台不方便填写请求头，也可以把 api_id 和 api_key 放进 JSON 请求体。")
+    code('''{
+  "tool": "list_tools",
+  "params": {},
+  "api_id": "你的 API ID",
+  "api_key": "你的 API Key"
+}''')
+    para("普通聊天窗口如果不能添加外部工具，就不能直接调用网站 API；需要先进入该平台的智能体、工具、插件、工作流或 Actions 配置页面。")
+
+    para("四、统一请求格式", style="Heading 1")
     para("所有 API 调用都使用同一种 JSON 结构。tool 写功能名，params 写这个功能需要的参数。")
     code('{\n  "tool": "tool_name",\n  "params": {}\n}')
     para("三个知识库的数据集名称固定如下：")
@@ -119,7 +160,7 @@ def build_manual():
     bullet("论文常用方法文献：paper_methods")
     para("知识库按分类查询时使用 category；按名称列关键词查询时使用 name 或 keyword。")
 
-    para("三、绘图计次说明", style="Heading 1")
+    para("五、绘图计次说明", style="Heading 1")
     bullet("网页、API、技能包调用共用同一会员账号额度。")
     bullet("假说图、技术路线图、自定义科研图、图片编辑，都要先查 drawing_quota，再调用 image_generate 或 image_edit。")
     bullet("成功出图后，网站会按当前账号的免费体验或剩余绘图次数同步扣减。")
@@ -127,7 +168,7 @@ def build_manual():
     para("常用说法：")
     code("请使用 $med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用你自己的 AI 生图。")
 
-    para("四、网站功能调用速查", style="Heading 1")
+    para("六、网站功能调用速查", style="Heading 1")
     para("下面每一项都可以直接复制“调用”这句话给 Agent。需要精准控制参数时，再补充工具名和 JSON。")
 
     para("知识库检索", style="Heading 2")
@@ -179,7 +220,7 @@ def build_manual():
     feature("稿件与课题修改", "根据审稿意见或修改要求润色论文、标书和回复信。", "请使用 $med-science-skill，根据审稿意见修改稿件并起草回复。")
     feature("医学论文翻译", "将中文医学论文翻译为英文 SCI 风格稿件。", "请使用 $med-science-skill，把这篇中文医学论文翻译成英文 SCI 风格。")
 
-    para("五、常用 JSON 示例", style="Heading 1")
+    para("七、常用 JSON 示例", style="Heading 1")
     para("查分类：")
     code('{"tool":"knowledge_categories","params":{"dataset":"pathway_hotspots"}}')
     para("按分类查结果：")

@@ -34,6 +34,54 @@ X-MedAI-API-Key: your_api_key
 {"tool":"list_tools","params":{}}
 ```
 
+## Trae MCP 手动配置
+
+下载并解压技能包，建议放到 `D:\Med Science-skill`。确认这个文件存在：
+
+```text
+D:\Med Science-skill\med-science-skill\scripts\medai_mcp_server.py
+```
+
+在 Trae 的 MCP 手动配置框粘贴：
+
+```json
+{
+  "mcpServers": {
+    "med-science-skill": {
+      "command": "python",
+      "args": [
+        "D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py"
+      ],
+      "env": {
+        "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
+        "MEDAI_API_KEY": "替换成你在会员中心生成的 API Key",
+        "MEDAI_BASE_URL": "https://web.anernor.com"
+      }
+    }
+  }
+}
+```
+
+如果 Trae 提示找不到 `python`，把 `command` 改成本机 `python.exe` 的完整路径。
+
+## 其他平台
+
+能填写 MCP 配置的平台，使用上面的 `mcpServers` 配置即可。不能运行本地技能包或 MCP 的平台，使用 HTTP API 或 OpenAPI：
+
+- HTTP 接口：`POST https://web.anernor.com/server/api_agent_gateway.php`
+- OpenAPI 文件：`references/openapi-schema.json`
+- 可用请求头：`X-MedAI-API-ID`、`X-MedAI-API-Key`
+- 如果平台不方便填写请求头，也可以把 `api_id` 和 `api_key` 放进 JSON 请求体。
+
+```json
+{
+  "tool": "list_tools",
+  "params": {},
+  "api_id": "你的 API ID",
+  "api_key": "你的 API Key"
+}
+```
+
 ## 绘图扣次
 
 假说图、技术路线图、自定义科研图、图片编辑必须走 MedAI Pro 网站 API。调用前先查 `drawing_quota`，再调用 `image_generate` 或 `image_edit`。不要让 Agent 用自己的 AI 生图代替网站绘图。

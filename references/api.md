@@ -35,6 +35,57 @@ $env:MEDAI_API_KEY="your_api_key"
 {"tool":"list_tools","params":{}}
 ```
 
+## Trae MCP 手动配置
+
+下载并解压技能包，建议放到 `D:\Med Science-skill`。确认这个文件存在：
+
+```text
+D:\Med Science-skill\med-science-skill\scripts\medai_mcp_server.py
+```
+
+在 Trae 的 MCP 手动配置框粘贴：
+
+```json
+{
+  "mcpServers": {
+    "med-science-skill": {
+      "command": "python",
+      "args": [
+        "D:\\Med Science-skill\\med-science-skill\\scripts\\medai_mcp_server.py"
+      ],
+      "env": {
+        "MEDAI_API_ID": "替换成你在会员中心生成的 API ID",
+        "MEDAI_API_KEY": "替换成你在会员中心生成的 API Key",
+        "MEDAI_BASE_URL": "https://web.anernor.com"
+      }
+    }
+  }
+}
+```
+
+如果 Trae 提示找不到 `python`，把 `command` 改成本机 `python.exe` 的完整路径。
+
+配置成功后，在 Trae 对话里说：
+
+```text
+请使用 med-science-skill，先调用 list_tools 查看可用功能。
+```
+
+## 其他平台
+
+能填写 MCP 配置的平台，优先使用上面的 `mcpServers` 配置。不能运行本地技能包或 MCP 的平台，使用 HTTP API 或 OpenAPI。OpenAPI 文件在 `references/openapi-schema.json`。
+
+如果平台支持自定义请求头，填写 `X-MedAI-API-ID` 和 `X-MedAI-API-Key`。如果平台不方便填写请求头，也可以把 `api_id` 和 `api_key` 放进 JSON 请求体：
+
+```json
+{
+  "tool": "list_tools",
+  "params": {},
+  "api_id": "你的 API ID",
+  "api_key": "你的 API Key"
+}
+```
+
 ## 通用请求格式
 
 ```json

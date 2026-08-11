@@ -1,0 +1,138 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MedAI Pro Agent API",
+    "version": "1.0.0",
+    "description": "Use MedAI Pro website tools from agents that support HTTP API or OpenAPI Actions."
+  },
+  "servers": [
+    {
+      "url": "https://web.anernor.com"
+    }
+  ],
+  "paths": {
+    "/server/api_agent_gateway.php": {
+      "post": {
+        "operationId": "callMedAIProTool",
+        "summary": "调用 MedAI Pro 网站功能",
+        "description": "通过 tool 和 params 调用 MedAI Pro 的知识库、预算、序列、试剂、文字模板和绘图功能。",
+        "parameters": [
+          {
+            "name": "X-MedAI-API-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "会员中心生成的 API ID。"
+          },
+          {
+            "name": "X-MedAI-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "会员中心生成的 API Key。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedAIRequest"
+              },
+              "examples": {
+                "listTools": {
+                  "summary": "功能总览",
+                  "value": {
+                    "tool": "list_tools",
+                    "params": {}
+                  }
+                },
+                "knowledgeSearch": {
+                  "summary": "知识库检索",
+                  "value": {
+                    "tool": "knowledge_search",
+                    "params": {
+                      "dataset": "pathway_hotspots",
+                      "category": "程序性细胞死亡通路",
+                      "limit": 50
+                    }
+                  }
+                },
+                "drawingQuota": {
+                  "summary": "绘图额度检查",
+                  "value": {
+                    "tool": "drawing_quota",
+                    "params": {
+                      "type": "hypothesis",
+                      "count": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "调用成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MedAIRequest": {
+        "type": "object",
+        "required": [
+          "tool",
+          "params"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "工具名，例如 list_tools、knowledge_search、drawing_quota、image_generate。",
+            "enum": [
+              "list_tools",
+              "knowledge_categories",
+              "knowledge_search",
+              "agent_prompt",
+              "nsfc_budget",
+              "sequence_convert",
+              "reagent_calc",
+              "drawing_quota",
+              "image_generate",
+              "image_edit"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "description": "对应工具的参数。",
+            "additionalProperties": true
+          },
+          "api_id": {
+            "type": "string",
+            "description": "如果平台不方便填写请求头，可把 API ID 放在请求体里。"
+          },
+          "api_key": {
+            "type": "string",
+            "description": "如果平台不方便填写请求头，可把 API Key 放在请求体里。"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}
