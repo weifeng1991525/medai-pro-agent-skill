@@ -9,6 +9,7 @@ Use this skill as the top-level router for MedAI Pro API calls and the bundled b
 
 ## Core Rules
 
+- Before any website API call, the user must configure their own MedAI Pro API ID and API Key from the member center so the website can identify the account and deduct the correct drawing quota.
 - Use `scripts/medai_client.py` for MedAI Pro website API calls. Read `references/api.md` when exact request or response fields are needed.
 - For MedAI text-writing features, call `agent_prompt` only to retrieve the website prompt template, then generate the final text with the current agent model.
 - For drawing features, always use `drawing_quota`, then `image_generate` or `image_edit` through the website API so the API Key owner's free-trial and paid draw-credit rules are enforced.
@@ -47,4 +48,3 @@ When adding a new bundled capability later:
 2. Keep the module's original entry instructions and scripts inside that folder.
 3. Update `references/modules/module_index.md`.
 4. Add one routing bullet to this `SKILL.md`.
-

@@ -1,20 +1,35 @@
 # Med Science Skill API Manual
 
-Gateway endpoint:
+## 1. First Configure Your Personal Account
+
+Before using the skill, open the MedAI Pro member center and create your own API ID and API Key.
+
+The Agent must use that personal API ID and API Key in every request. This is how MedAI Pro identifies the caller, reads the correct drawing quota, and records drawing usage against the correct account.
+
+PowerShell example:
+
+```powershell
+$env:MEDAI_API_ID="your_api_id"
+$env:MEDAI_API_KEY="your_api_key"
+```
+
+Do not use another user's credentials, and do not paste the real key into public conversations.
+
+## 2. Gateway
 
 ```text
 POST https://web.anernor.com/server/api_agent_gateway.php
 ```
 
-Authentication headers:
+Headers:
 
 ```text
 Content-Type: application/json
-X-MedAI-API-ID: ak_...
-X-MedAI-API-Key: mk_...
+X-MedAI-API-ID: your_api_id
+X-MedAI-API-Key: your_api_key
 ```
 
-Base request shape:
+Request body:
 
 ```json
 {
@@ -23,46 +38,31 @@ Base request shape:
 }
 ```
 
-## Before Using Qwen Or Other Agents
+## 3. Qwen, Trae, Codex, and Other Agents
 
-普通千问网页聊天通常不能直接发外部 HTTP 请求。If the agent says it cannot call external HTTP APIs, configure this endpoint first as a custom plugin, MCP service, or tool in the agent platform. After the tool is configured, ask the agent to return raw JSON for the first test call.
+普通千问网页聊天通常不能直接访问外部 HTTP API。如果 Agent 不能直接调用外部接口，请先在百炼智能体、自定义插件、MCP 服务或 HTTP 工具中配置上面的接口和请求头。
 
-Skill-enabled agents can use:
+配置完成后，先让 Agent 调用 `list_tools` 并返回原始 JSON，确认 API ID、API Key 和接口都可用。
+
+可直接对支持技能包的 Agent 说：
 
 ```text
-请使用 $med-science-skill，调用 MedAI Pro 网站 API 完成任务。文字内容用你自己的模型生成；绘图必须走网站 API，并按网站规则扣次数。
+请使用 $med-science-skill，并使用我在 MedAI Pro 会员中心生成的个人 API ID 和 API Key 调用网站功能。文字内容由你自己的模型生成；绘图必须调用网站 API。
 ```
 
-## Billing Rule For Drawing
-
-Drawing features must go through `drawing_quota`, then `image_generate` or `image_edit`.
-
-- API calls and skill calls both use the API Key owner's website account.
-- Successful drawing calls consume the website free trial or draw credits according to the same website rules.
-- Failed provider calls release the reserved credit automatically.
-- Do not use the agent's own image model for MedAI drawing requests.
-
-## Tools And Example Prompts
+## 4. Available Tools
 
 ### list_tools
 
-Returns all available API tools.
+查看当前支持的所有网站工具。
 
 ```json
 {"tool":"list_tools","params":{}}
 ```
 
-Agent phrase:
-
-```text
-请使用 $med-science-skill，调用 list_tools 返回 MedAI Pro 网站 API 支持的工具清单。
-```
-
 ### knowledge_categories
 
-Use before browsing a knowledge base by category.
-
-Datasets:
+查看知识库分类。`dataset` 可填写：
 
 - `pathway_hotspots`: 通路与热点解析
 - `flow_cytometry`: 流式细胞术全面指南
@@ -72,205 +72,118 @@ Datasets:
 {"tool":"knowledge_categories","params":{"dataset":"pathway_hotspots"}}
 ```
 
-Agent phrase:
-
-```text
-请使用 $med-science-skill，列出通路与热点解析的所有分类，并显示每类数量。
-```
-
 ### knowledge_search
 
-Search website knowledge bases. Returned `records[].fields` preserves the source spreadsheet fields.
+按分类或名称查询知识库，返回结果中的 `records[].fields` 会保留表格字段。
 
-Parameters:
+参数：
 
-- `dataset`: required.
-- `category`: exact category.
-- `type` or `group`: exact type/group.
-- `name` or `keyword`: search the name column.
-- `limit`: 1-100.
+- `dataset`: 必填，填写知识库名称。
+- `category`: 按分类查询时填写精确分类。
+- `type` 或 `group`: 可选，填写类型或分组。
+- `name` 或 `keyword`: 按名称列搜索。
+- `limit`: 可选，范围 1-100。
 
-通路与热点解析:
+示例：
 
 ```json
 {"tool":"knowledge_search","params":{"dataset":"pathway_hotspots","category":"程序性细胞死亡通路","limit":50}}
 ```
 
-```text
-请使用 $med-science-skill，查询通路与热点解析中“程序性细胞死亡通路”的全部条目，保留原表字段并整理成中文结果。
-```
-
-流式细胞术全面指南:
-
 ```json
 {"tool":"knowledge_search","params":{"dataset":"flow_cytometry","category":"T细胞","limit":50}}
 ```
-
-```text
-请使用 $med-science-skill，查询流式细胞术全面指南中“T细胞”分类的所有方案，并按表格字段整理。
-```
-
-论文常用方法文献:
 
 ```json
 {"tool":"knowledge_search","params":{"dataset":"paper_methods","name":"免疫组化","limit":20}}
 ```
 
-```text
-请使用 $med-science-skill，在论文常用方法文献中按名称搜索“免疫组化”，返回匹配文献和原表字段。
-```
-
 ### nsfc_budget
 
-Generate structured NSFC budget data. This does not use website text AI.
-
-Parameters:
-
-- `project_type`: `面上项目`, `地区基金`, or `青年基金`.
-- `total_wan`: total budget in 10k RMB.
-- `content`: research content.
+生成结构化的国自然预算数据。
 
 ```json
-{"tool":"nsfc_budget","params":{"project_type":"面上项目","total_wan":47,"content":"小鼠模型、流式检测、Western blot、免疫组化"}}
-```
-
-```text
-请使用 $med-science-skill，为面上项目 47 万元生成国自然预算，研究内容是小鼠模型、流式检测、Western blot 和免疫组化，并整理成预算说明。
+{
+  "tool": "nsfc_budget",
+  "params": {
+    "project_type": "面上项目",
+    "total_wan": 47,
+    "content": "小鼠模型、流式检测、Western blot、免疫组化"
+  }
+}
 ```
 
 ### sequence_convert
 
-Convert DNA/RNA sequence orientation.
+进行 DNA/RNA 序列方向转换。
 
 ```json
 {"tool":"sequence_convert","params":{"sequence":"ATGCCGTTA"}}
 ```
 
-```text
-请使用 $med-science-skill，将 ATGCCGTTA 转换为反向序列和反向互补序列。
-```
-
 ### reagent_calc
 
-Calculate dilution by C1V1=C2V2. Use consistent concentration units.
+按 C1V1=C2V2 计算试剂稀释。
 
 ```json
 {"tool":"reagent_calc","params":{"stock_concentration":100,"final_concentration":1,"final_volume":10}}
 ```
 
-```text
-请使用 $med-science-skill，计算 100× 母液配成 1×、终体积 10 mL 时需要多少母液和稀释液。
-```
-
 ### agent_prompt
 
-Return prompt templates for text tools. The final text must be generated by the current agent model.
-
-Features:
-
-- `project_design`: 课题设计
-- `project_prework`: 课题前期基础
-- `hypothesis_nsfc`: 国自然假说与研究内容
-- `hypothesis_province`: 省课题研究内容
-- `abstract`: 摘要生成
-- `sci_figure_title`: SCI 图题设计
-- `cover_letter`: SCI Cover Letter
-- `experiment_design`: 实验方案设计
+获取网站提供的文字功能提示词模板。最终文字由当前 Agent 自己生成。
 
 ```json
-{"tool":"agent_prompt","params":{"feature":"project_design","inputs":{"field":"肿瘤免疫","keywords":"TIP60 H3K27ac GPX4 铁死亡","background":"已有TIP60表达和铁死亡初步数据","count":"3"}}}
+{"tool":"agent_prompt","params":{"feature":"project_design","inputs":{"field":"肿瘤免疫","keywords":"TIP60 H3K27ac GPX4 铁死亡","count":"3"}}}
 ```
 
-```text
-请使用 $med-science-skill 获取课题设计提示词，然后用你自己的模型生成 3 个课题方案。不要调用网站文字 AI。
-```
+## 5. Drawing Workflow
+
+绘图包括假说图、技术路线图、普通科研图和图片编辑。使用这些功能时，必须先配置个人 API ID/API Key，再按以下顺序调用：
+
+1. `drawing_quota`
+2. `image_generate` 或 `image_edit`
+
+成功出图后，网站会按照当前 API ID/API Key 对应账号的免费体验次数或绘图次数记录使用情况。网页、直接 API 调用和技能包调用使用同一套账号额度。
+
+不要让 Agent 使用自己的 AI 生图替代网站绘图。
 
 ### drawing_quota
 
-Check whether a drawing request can be made before generating or editing images.
-
-Drawing types:
-
-- `hypothesis`: 假说图生成
-- `roadmap`: 技术路线图
-- `custom`: 自定义出图
-- `image-edit`: AI 图像编辑
-
 ```json
 {"tool":"drawing_quota","params":{"type":"hypothesis","count":1}}
 ```
 
-```text
-请使用 $med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，返回接口原始 JSON。
-```
+绘图类型：
+
+- `hypothesis`: 假说图
+- `roadmap`: 技术路线图
+- `custom`: 自定义科研图
+- `image-edit`: 图片编辑
 
 ### image_generate
-
-Generate images through the website drawing service. Always call `drawing_quota` first.
-
-Parameters:
-
-- `type`: `hypothesis`, `roadmap`, or `custom`.
-- `prompt`: required.
-- `count`: for `custom`, 1-4; for `hypothesis` and `roadmap`, the API uses 1.
-- `size`: optional, e.g. `2048x1536`, `1536x2048`, `1024x1024`.
-- `model`, `prefix_prompt`: optional.
-
-假说图:
-
-```json
-{"tool":"drawing_quota","params":{"type":"hypothesis","count":1}}
-```
 
 ```json
 {"tool":"image_generate","params":{"type":"hypothesis","prompt":"画一张TIP60通过H3K27乙酰化调控GPX4并影响铁死亡的科研假说图","count":1}}
 ```
 
-```text
-请使用 $med-science-skill，先调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 按网站规则生成假说图，不要使用你自己的 AI 生图。
-```
-
-技术路线图:
-
-```json
-{"tool":"drawing_quota","params":{"type":"roadmap","count":1}}
-```
-
-```json
-{"tool":"image_generate","params":{"type":"roadmap","prompt":"根据研究内容生成国自然技术路线图","count":1}}
-```
+对 Agent 的准确说法：
 
 ```text
-请使用 $med-science-skill，先检查 roadmap 绘图额度，再调用 image_generate 生成技术路线图。
-```
-
-自定义出图:
-
-```json
-{"tool":"drawing_quota","params":{"type":"custom","count":2}}
-```
-
-```json
-{"tool":"image_generate","params":{"type":"custom","prompt":"生成两张医学科研机制示意图","count":2}}
-```
-
-```text
-请使用 $med-science-skill，先检查 custom 出图 2 张的额度，再通过 image_generate 生成，不要绕过网站扣次。
+请使用 $med-science-skill，先使用我个人账号的 API ID 和 API Key 调用 drawing_quota 检查 hypothesis 绘图额度，再通过 image_generate 生成假说图，不要使用 Agent 自带生图。
 ```
 
 ### image_edit
 
-Edit images through the website drawing service. `image` must be a `data:image/...;base64,...` URL.
+`image` 需要填写 `data:image/...;base64,...` 格式的图片数据。
 
 ```json
-{"tool":"drawing_quota","params":{"type":"image-edit","count":1}}
+{"tool":"image_edit","params":{"prompt":"优化为医学科研机制图风格","image":"data:image/png;base64,..."}}
 ```
 
-```json
-{"tool":"image_edit","params":{"prompt":"去除背景并增强科研插图清晰度","image":"data:image/png;base64,..."}}
-```
+## 6. Troubleshooting
 
-```text
-请使用 $med-science-skill，先检查 image-edit 额度，再调用 image_edit 编辑图片，按网站规则扣次数。
-```
-
+- 返回未授权：检查 API ID、API Key 是否来自当前会员账号，且请求头名称是否正确。
+- 查不到绘图额度：先确认已经在会员中心创建 API ID/API Key，并且 Agent 实际使用的是这组凭证。
+- 绘图失败：保留接口返回信息，不要自行改用 Agent 生图；确认额度后再重试。
+- 文字功能：网站返回提示词或结构化资料，最终文字由 Agent 自己的模型完成。

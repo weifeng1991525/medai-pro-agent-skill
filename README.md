@@ -14,7 +14,7 @@ Use the GitHub skill package in Codex, Trae, Qwen-compatible Agent environments,
 npx skills add weifeng1991525/medai-pro-agent-skill
 ```
 
-Set your MedAI Pro API credentials:
+Set your personal MedAI Pro API credentials from the member center:
 
 ```powershell
 $env:MEDAI_API_ID="your_api_id"
@@ -43,7 +43,7 @@ For hypothesis drawing, roadmap drawing, custom drawing, and image editing:
 
 - Always check `drawing_quota` first.
 - Generate through `image_generate` or `image_edit`.
-- API calls and skill calls both deduct from the API Key owner's MedAI Pro website account.
+- API calls and skill calls both deduct from the API Key owner's MedAI Pro website account. The personal API ID/API Key is what lets the website identify the account and match the correct draw quota.
 - Do not use the Agent platform's own image model when the task requests MedAI Pro drawing.
 
 Example Agent phrase:
@@ -54,6 +54,6 @@ Example Agent phrase:
 
 ## Author Contact
 
-作者联系请扫描下方二维码。
+交流找韦峰，作者联系请扫描下方二维码。
 
 ![作者微信二维码](assets/wechat-qr.jpg)
