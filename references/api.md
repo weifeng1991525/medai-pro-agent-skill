@@ -44,6 +44,31 @@ Request body:
 
 配置完成后，先让 Agent 调用 `list_tools` 并返回原始 JSON，确认 API ID、API Key 和接口都可用。
 
+### Trae 里怎么填写 API
+
+如果你已经在 Trae 安装好 `Med Science-skill`，还需要在 Trae 的 Agent、工具或自定义 HTTP 接口配置里填写个人 API 凭证：
+
+1. 工具名称：`MedAI Pro`
+2. 请求方法：`POST`
+3. 请求地址：`https://web.anernor.com/server/api_agent_gateway.php`
+4. 请求头：
+   - `Content-Type: application/json`
+   - `X-MedAI-API-ID: 填会员中心生成的 API ID`
+   - `X-MedAI-API-Key: 填会员中心生成的 API Key`
+5. 测试请求体：
+
+```json
+{"tool":"list_tools","params":{}}
+```
+
+如果测试成功，再让 Trae 按具体任务调用对应工具。绘图时要先调用 `drawing_quota`，再调用 `image_generate` 或 `image_edit`。
+
+可以直接对 Trae 说：
+
+```text
+请使用我配置好的 MedAI Pro API，先用我的个人 API ID 和 API Key 调用 list_tools 测试；需要画图时先调用 drawing_quota 检查额度，再调用 image_generate 或 image_edit，不要使用 Trae 自带生图。
+```
+
 可直接对支持技能包的 Agent 说：
 
 ```text

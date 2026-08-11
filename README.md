@@ -37,6 +37,17 @@ X-MedAI-API-Key: your_api_key
 
 Read `references/api.md` for the full API reference. A Word operation manual is included at `references/Med Science-skill-manual.docx`, with every website function, request JSON examples, Agent phrases, and drawing billing rules.
 
+Trae setup example:
+
+1. Add an HTTP/custom tool or agent plugin.
+2. Set the request URL to `https://web.anernor.com/server/api_agent_gateway.php`.
+3. Add headers:
+   - `Content-Type: application/json`
+   - `X-MedAI-API-ID: your_api_id`
+   - `X-MedAI-API-Key: your_api_key`
+4. Test with `{"tool":"list_tools","params":{}}` first.
+5. Then ask the Agent to call `drawing_quota` before `image_generate` or `image_edit` for drawings.
+
 ## Drawing Billing Rule
 
 For hypothesis drawing, roadmap drawing, custom drawing, and image editing:
